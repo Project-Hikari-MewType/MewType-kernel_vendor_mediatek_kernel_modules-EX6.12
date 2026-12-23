@@ -13,6 +13,7 @@
 #include <linux/pm_runtime.h>
 
 #ifdef CONFIG_PM_WAKELOCKS
+#include <linux/device.h>
 #include <linux/pm_wakeup.h>
 #else
 #include <linux/wakelock.h>
@@ -33,6 +34,7 @@
 #include "mtk-smi-user.h"
 
 #include "mtk_notify_aov.h"
+#include <linux/platform_device.h>
 
 uint32_t g_frame_mode;
 bool g_aov_start;
@@ -668,7 +670,7 @@ err_alloc:
 	return ret;
 }
 
-static int mtk_aov_remove(struct platform_device *pdev)
+static void mtk_aov_remove(struct platform_device *pdev)
 {
 	struct mtk_aov *aov_dev = platform_get_drvdata(pdev);
 
@@ -693,7 +695,7 @@ static int mtk_aov_remove(struct platform_device *pdev)
 
 	pr_info("%s remove aov driver-\n", __func__);
 
-	return 0;
+	return;
 }
 
 static int aov_runtime_suspend(struct device *dev)

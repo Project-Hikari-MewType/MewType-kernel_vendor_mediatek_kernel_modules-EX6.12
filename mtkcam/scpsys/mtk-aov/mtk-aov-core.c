@@ -13,6 +13,7 @@
 
 #include <linux/suspend.h>
 #ifdef CONFIG_PM_WAKELOCKS
+#include <linux/device.h>
 #include <linux/pm_wakeup.h>
 #else
 #include <linux/wakelock.h>
