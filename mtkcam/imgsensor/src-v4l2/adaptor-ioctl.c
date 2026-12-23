@@ -10,6 +10,7 @@
 #include "adaptor-common-ctrl.h"
 #include "adaptor-fsync-ctrls.h"
 #include "adaptor-i2c.h"
+#include <linux/of.h>
 
 #define GAIN_TBL_SIZE 32768
 #define sd_to_ctx(__sd) container_of(__sd, struct adaptor_ctx, sd)

@@ -27,6 +27,8 @@ typedef unsigned long long uint64_t;
 // Log message
 /******************************************************************************/
 #include "frame_sync_log.h"
+#include <linux/of.h>
+#include <linux/platform_device.h>
 
 #define REDUCE_FRM_LOG
 #define PFX "FrameMonitor"

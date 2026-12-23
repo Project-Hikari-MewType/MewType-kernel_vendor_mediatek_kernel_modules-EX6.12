@@ -21,6 +21,7 @@
 #include "adaptor-subdrv-ctrl.h"
 #include "adaptor-fsync-ctrls.h"
 #include "adaptor-tsrec-cb-ctrl-impl.h"
+#include <linux/of.h>
 
 
 /*******************************************************************************
