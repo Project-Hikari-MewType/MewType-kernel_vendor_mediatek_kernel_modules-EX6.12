@@ -4,8 +4,18 @@
  */
 
 #include <linux/module.h>
+#include <linux/version.h>
+#include <linux/slab.h>
 
 #include "task_turbo_ko.h"
+
+#if (KERNEL_VERSION(6, 12, 0) <= LINUX_VERSION_CODE)
+void *kmalloc_trace(struct kmem_cache *s, gfp_t flags, size_t size);
+void *kmalloc_trace(struct kmem_cache *s, gfp_t flags, size_t size)
+{
+	return __kmalloc_cache_noprof(s, flags, size);
+}
+#endif
 
 #line __LINE__ "vendor/mediatek/kernel_modules/task_turbo_int/src/task_turbo_main.c"
 
