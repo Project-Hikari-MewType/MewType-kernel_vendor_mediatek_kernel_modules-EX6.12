@@ -98,6 +98,7 @@
 #include "aie_golden/yuv2rgb/dma_def.h"
 #include "aie_golden/rs/dma_def.h"
 #include "aie_golden/all_header.h"
+#include <linux/of.h>
 #endif
 #endif
 
@@ -2397,9 +2398,7 @@ static int mtk_aie_probe(struct platform_device *pdev)
 	}
 
 	if (dev->dma_parms) {
-		ret = dma_set_max_seg_size(dev, UINT_MAX);
-		if (ret)
-			aie_dev_info(dev, "Failed to set DMA segment size\n");
+		dma_set_max_seg_size(dev, UINT_MAX);
 	}
 
 	dev_set_drvdata(dev, fd);
@@ -2535,7 +2534,7 @@ err_destroy_mutex:
 	return ret;
 }
 
-static int mtk_aie_remove(struct platform_device *pdev)
+static void mtk_aie_remove(struct platform_device *pdev)
 {
 	struct mtk_aie_dev *fd = dev_get_drvdata(&pdev->dev);
 
@@ -2549,7 +2548,7 @@ static int mtk_aie_remove(struct platform_device *pdev)
 	fd->frame_done_wq = NULL;
 	mutex_destroy(&fd->vfd_lock);
 
-	return 0;
+	return;
 }
 
 static int mtk_aie_runtime_suspend(struct device *dev)
