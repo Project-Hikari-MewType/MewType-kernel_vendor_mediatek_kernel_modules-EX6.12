@@ -47,6 +47,7 @@
 #include "mtk_cam-raw_ctrl.h"
 #include "mtk_cam-hsf.h"
 #include "iommu_debug.h"
+#include <linux/of.h>
 
 static unsigned int debug_sensor_meta_dump = 0;
 module_param(debug_sensor_meta_dump, uint, 0644);
@@ -4106,9 +4107,7 @@ static int mtk_cam_probe(struct platform_device *pdev)
 	}
 
 	if (alloc_dev->dma_parms) {
-		ret = dma_set_max_seg_size(alloc_dev, UINT_MAX);
-		if (ret)
-			dev_err(dev, "%s: Failed to set DMA segment size\n", __func__);
+		dma_set_max_seg_size(alloc_dev, UINT_MAX);
 	}
 
 	cam_dev->base =  devm_platform_ioremap_resource_byname(pdev, "base");
@@ -4192,7 +4191,7 @@ fail_return:
 	return ret;
 }
 
-static int mtk_cam_remove(struct platform_device *pdev)
+static void mtk_cam_remove(struct platform_device *pdev)
 {
 	struct device *dev = &pdev->dev;
 	struct mtk_cam_device *cam_dev = dev_get_drvdata(dev);
@@ -4211,7 +4210,7 @@ static int mtk_cam_remove(struct platform_device *pdev)
 	platform_driver_unregister(&seninf_core_pdrv);
 	platform_driver_unregister(&seninf_pdrv);
 
-	return 0;
+	return;
 }
 
 #define SHUTDOWN_TIMEOUT 10000

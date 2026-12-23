@@ -1279,7 +1279,7 @@ static inline int cam_reg_char_dev(struct mtk_cam_ut *ut)
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 4, 0)
 	ut->class = class_create(CAM_DEV_NAME);
 #else
-	ut->class = class_create(THIS_MODULE, CAM_DEV_NAME);
+	ut->class = class_create( CAM_DEV_NAME);
 #endif
 	if (IS_ERR(ut->class)) {
 		ret = PTR_ERR(ut->class);
@@ -1654,9 +1654,7 @@ static int mtk_cam_ut_probe(struct platform_device *pdev)
 	}
 
 	if (dev->dma_parms) {
-		ret = dma_set_max_seg_size(dev, UINT_MAX);
-		if (ret)
-			dev_info(dev, "Failed to set DMA segment size\n");
+		dma_set_max_seg_size(dev, UINT_MAX);
 	}
 
 
@@ -1699,7 +1697,7 @@ static int mtk_cam_ut_probe(struct platform_device *pdev)
 	return 0;
 }
 
-static int mtk_cam_ut_remove(struct platform_device *pdev)
+static void mtk_cam_ut_remove(struct platform_device *pdev)
 {
 	struct mtk_cam_ut *ut =
 		(struct mtk_cam_ut *)platform_get_drvdata(pdev);
@@ -1708,7 +1706,7 @@ static int mtk_cam_ut_remove(struct platform_device *pdev)
 #endif
 	cam_unreg_char_dev(ut);
 
-	return 0;
+	return;
 }
 
 static int mtk_cam_ut_pm_suspend(struct device *dev)

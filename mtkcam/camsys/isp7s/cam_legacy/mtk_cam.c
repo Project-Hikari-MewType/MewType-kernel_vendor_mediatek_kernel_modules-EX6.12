@@ -59,6 +59,7 @@
 #include <aee.h>
 #endif
 #include "mtk_cam-timesync.h"
+#include <linux/of.h>
 
 #ifdef CONFIG_VIDEO_MTK_ISP_CAMSYS_DUBUG
 static unsigned int debug_ae = 1;
@@ -10843,9 +10844,7 @@ static int mtk_cam_probe(struct platform_device *pdev)
 	}
 
 	if (dev->dma_parms) {
-		ret = dma_set_max_seg_size(dev, UINT_MAX);
-		if (ret)
-			dev_info(dev, "Failed to set DMA segment size\n");
+		dma_set_max_seg_size(dev, UINT_MAX);
 	}
 
 	res = platform_get_resource(pdev, IORESOURCE_MEM, 0);
@@ -10956,7 +10955,7 @@ fail_destroy_mutex:
 	return ret;
 }
 
-static int mtk_cam_remove(struct platform_device *pdev)
+static void mtk_cam_remove(struct platform_device *pdev)
 {
 	struct device *dev = &pdev->dev;
 	struct mtk_cam_device *cam_dev = dev_get_drvdata(dev);
@@ -10984,7 +10983,7 @@ static int mtk_cam_remove(struct platform_device *pdev)
 	platform_driver_unregister(&seninf_core_pdrv);
 	platform_driver_unregister(&seninf_pdrv);
 
-	return 0;
+	return;
 }
 
 static const struct dev_pm_ops mtk_cam_pm_ops = {

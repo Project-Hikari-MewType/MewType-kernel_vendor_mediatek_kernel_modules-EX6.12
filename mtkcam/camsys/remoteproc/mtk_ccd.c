@@ -15,6 +15,8 @@
 
 #include "remoteproc_internal.h"
 #include "iommu_debug.h"
+#include <linux/of.h>
+#include <linux/platform_device.h>
 
 #define CCD_DEV_NAME	"mtk_ccd"
 #define MAX_CODE_SIZE 0x500000
@@ -323,7 +325,7 @@ static int ccd_regcdev(struct mtk_ccd *ccd)
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 4, 0)
 	ccd->ccd_class = class_create("mtk_ccd");
 #else
-	ccd->ccd_class = class_create(THIS_MODULE, "mtk_ccd");
+	ccd->ccd_class = class_create( "mtk_ccd");
 #endif
 	if (IS_ERR(ccd->ccd_class)) {
 		ret = PTR_ERR(ccd->ccd_class);
@@ -418,9 +420,7 @@ static int ccd_probe(struct platform_device *pdev)
 	}
 
 	if (alloc_dev->dma_parms) {
-		ret = dma_set_max_seg_size(alloc_dev, UINT_MAX);
-		if (ret)
-			dev_info(dev, "Failed to set DMA segment size\n");
+		dma_set_max_seg_size(alloc_dev, UINT_MAX);
 	}
 
 	platform_set_drvdata(pdev, ccd);
@@ -470,7 +470,7 @@ free_rproc:
 	return ret;
 }
 
-static int ccd_remove(struct platform_device *pdev)
+static void ccd_remove(struct platform_device *pdev)
 {
 	struct mtk_ccd *ccd = platform_get_drvdata(pdev);
 
@@ -480,7 +480,7 @@ static int ccd_remove(struct platform_device *pdev)
 	rproc_del(ccd->rproc);
 	rproc_free(ccd->rproc);
 
-	return 0;
+	return;
 }
 
 static const struct of_device_id mtk_ccd_of_match[] = {

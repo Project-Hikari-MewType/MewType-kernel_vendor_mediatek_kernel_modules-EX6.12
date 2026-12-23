@@ -26,6 +26,7 @@
 #include "mtk_heap.h"
 #include <linux/soc/mediatek/mtk_sip_svc.h>
 #include <linux/arm-smccc.h>
+#include <linux/of.h>
 
 static struct device *mtk_cam_find_raw_dev_hsf(struct mtk_cam_device *cam,
 					   unsigned int raw_mask)

@@ -29,6 +29,7 @@
 #include <linux/arm-smccc.h>
 #include "iommu_debug.h"
 #include <public/trusted_mem_api.h>
+#include <linux/of.h>
 
 uint64_t chk_pa;
 

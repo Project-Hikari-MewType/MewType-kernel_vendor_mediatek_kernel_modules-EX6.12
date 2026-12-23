@@ -40,6 +40,7 @@
 #include "mtk_cam-job.h"
 #include "mtk_cam-fmt_utils.h"
 #include "mtk_cam-job_utils.h"
+#include <linux/of.h>
 
 #ifdef CONFIG_VIDEO_MTK_ISP_CAMSYS_DUBUG
 static unsigned int debug_ae = 1;
@@ -3228,9 +3229,7 @@ static int mtk_cam_probe(struct platform_device *pdev)
 	}
 
 	if (dev->dma_parms) {
-		ret = dma_set_max_seg_size(dev, UINT_MAX);
-		if (ret)
-			dev_info(dev, "Failed to set DMA segment size\n");
+		dma_set_max_seg_size(dev, UINT_MAX);
 	}
 
 	res = platform_get_resource(pdev, IORESOURCE_MEM, 0);
@@ -3285,7 +3284,7 @@ fail_return:
 	return ret;
 }
 
-static int mtk_cam_remove(struct platform_device *pdev)
+static void mtk_cam_remove(struct platform_device *pdev)
 {
 	struct device *dev = &pdev->dev;
 	struct mtk_cam_device *cam_dev = dev_get_drvdata(dev);
@@ -3306,7 +3305,7 @@ static int mtk_cam_remove(struct platform_device *pdev)
 	platform_driver_unregister(&seninf_core_pdrv);
 	platform_driver_unregister(&seninf_pdrv);
 
-	return 0;
+	return;
 }
 
 static int mtk_cam_runtime_suspend(struct device *dev)

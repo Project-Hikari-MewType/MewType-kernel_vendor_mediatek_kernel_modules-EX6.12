@@ -17,6 +17,7 @@
 #include "mtk_cam.h"
 
 #include "mtk_cam_pm.h"
+#include <linux/platform_device.h>
 
 #define LARB_ID_13  13
 #define LARB_ID_14  14
@@ -109,9 +110,7 @@ static int mtk_cam_larb_probe(struct platform_device *pdev)
 	}
 
 	if (dev->dma_parms) {
-		ret = dma_set_max_seg_size(dev, UINT_MAX);
-		if (ret)
-			dev_info(dev, "Failed to set DMA segment size\n");
+		dma_set_max_seg_size(dev, UINT_MAX);
 	}
 
 	ret = of_property_read_u32(dev->of_node, "mediatek,larb-id",
@@ -127,14 +126,14 @@ static int mtk_cam_larb_probe(struct platform_device *pdev)
 	return component_add(dev, &mtk_cam_pm_component_ops);
 }
 
-static int mtk_cam_larb_remove(struct platform_device *pdev)
+static void mtk_cam_larb_remove(struct platform_device *pdev)
 {
 	struct device *dev = &pdev->dev;
 
 	pm_runtime_disable(dev);
 
 	component_del(dev, &mtk_cam_pm_component_ops);
-	return 0;
+	return;
 }
 
 static const struct of_device_id mtk_cam_larb_match[] = {

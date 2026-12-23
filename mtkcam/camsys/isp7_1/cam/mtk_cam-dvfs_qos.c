@@ -10,6 +10,7 @@
 #include "mtk_cam-feature.h"
 #include "mtk_cam-dvfs_qos.h"
 #include "soc/mediatek/mmqos.h"
+#include <linux/of.h>
 
 static unsigned int debug_mmqos;
 module_param(debug_mmqos, uint, 0644);

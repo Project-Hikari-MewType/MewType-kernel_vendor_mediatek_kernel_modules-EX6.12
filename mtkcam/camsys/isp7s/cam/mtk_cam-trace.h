@@ -36,7 +36,7 @@ TRACE_EVENT(seamless_apply_sensor,
 		__field(bool, begin)
 		),
 	TP_fast_assign(
-		__assign_str(sensor, sensor_name);
+		__assign_str(sensor);
 		__entry->ctx_id = ctx_id;
 		__entry->frame_seq = frame_seq;
 		__entry->begin = begin;

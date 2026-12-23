@@ -80,6 +80,8 @@ static void gather_csi_ps_info(struct seninf_ctx *ctx);
 
 #ifdef CSI_EFUSE_SET
 #include <linux/nvmem-consumer.h>
+#include <linux/of.h>
+#include <linux/of_platform.h>
 #endif
 
 #define USING_MAX_ISP_CLK
@@ -1351,7 +1353,7 @@ static int seninf_core_probe(struct platform_device *pdev)
 	return 0;
 }
 
-static int seninf_core_remove(struct platform_device *pdev)
+static void seninf_core_remove(struct platform_device *pdev)
 {
 	struct device *dev = &pdev->dev;
 	struct seninf_core *core = dev_get_drvdata(dev);
@@ -1371,7 +1373,7 @@ static int seninf_core_remove(struct platform_device *pdev)
 
 	//g_seninf_ops->_uninit_irq_fifo(core);
 
-	return 0;
+	return;
 }
 
 static const struct of_device_id seninf_core_of_match[] = {
@@ -2549,7 +2551,11 @@ static int stream_sensor(struct seninf_ctx *ctx, bool enable)
 	struct v4l2_subdev *sensor_sd = ctx->sensor_sd;
 
 	/* ensure definitely execute s_stream */
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 12, 0)
+	sensor_sd->s_stream_enabled = !enable;
+#else
 	sensor_sd->enabled_streams = !enable;
+#endif
 
 	ret = v4l2_subdev_call(sensor_sd, video, s_stream, enable);
 	if (ret) {
@@ -4268,7 +4274,7 @@ static const struct dev_pm_ops pm_ops = {
 	SET_RUNTIME_PM_OPS(runtime_suspend, runtime_resume, NULL)
 };
 
-static int seninf_remove(struct platform_device *pdev)
+static void seninf_remove(struct platform_device *pdev)
 {
 	struct device *dev = &pdev->dev;
 	struct seninf_ctx *ctx = dev_get_drvdata(dev);
@@ -4289,7 +4295,7 @@ static int seninf_remove(struct platform_device *pdev)
 	mutex_destroy(&ctx->mutex);
 	mutex_destroy(&ctx->dbg_chmux_mutex);
 
-	return 0;
+	return;
 }
 
 static const struct of_device_id seninf_of_match[] = {

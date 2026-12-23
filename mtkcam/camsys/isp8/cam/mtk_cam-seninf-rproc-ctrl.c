@@ -9,6 +9,9 @@
 #include "mtk_cam-seninf-rproc-ctrl.h"
 #include "mtk_cam-seninf-tsrec.h"
 #include "mtk_cam-seninf-hw.h"
+#include <linux/of.h>
+#include <linux/of_platform.h>
+#include <linux/platform_device.h>
 
 
 static struct device_node *seninf_rproc_node;

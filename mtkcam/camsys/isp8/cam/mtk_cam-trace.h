@@ -54,7 +54,7 @@ TRACE_EVENT_CONDITION(raw_irq,
 	),
 	TP_fast_assign(
 #if (KERNEL_VERSION(6, 10, 0) > LINUX_VERSION_CODE)
-		__assign_str(device, dev_name(dev));
+		__assign_str(device);
 #else
 		__assign_str(device);
 #endif
@@ -111,7 +111,7 @@ TRACE_EVENT_CONDITION(yuv_irq,
 	),
 	TP_fast_assign(
 #if (KERNEL_VERSION(6, 10, 0) > LINUX_VERSION_CODE)
-		__assign_str(device, dev_name(dev));
+		__assign_str(device);
 #else
 		__assign_str(device);
 #endif
@@ -148,7 +148,7 @@ TRACE_EVENT_CONDITION(raw_dma_status,
 	),
 	TP_fast_assign(
 #if (KERNEL_VERSION(6, 10, 0) > LINUX_VERSION_CODE)
-		__assign_str(device, dev_name(dev));
+		__assign_str(device);
 #else
 		__assign_str(device);
 #endif
@@ -174,7 +174,7 @@ TRACE_EVENT_CONDITION(raw_otf_overflow,
 	),
 	TP_fast_assign(
 #if (KERNEL_VERSION(6, 10, 0) > LINUX_VERSION_CODE)
-		__assign_str(device, dev_name(dev));
+		__assign_str(device);
 #else
 		__assign_str(device);
 #endif
@@ -200,7 +200,7 @@ DECLARE_EVENT_CLASS(camsv_irq,
 	),
 	TP_fast_assign(
 #if (KERNEL_VERSION(6, 10, 0) > LINUX_VERSION_CODE)
-		__assign_str(device, dev_name(dev));
+		__assign_str(device);
 #else
 		__assign_str(device);
 #endif
@@ -262,7 +262,7 @@ TRACE_EVENT(camsv_irq_sof,
 		),
 	TP_fast_assign(
 #if (KERNEL_VERSION(6, 10, 0) > LINUX_VERSION_CODE)
-		__assign_str(device, dev_name(dev));
+		__assign_str(device);
 #else
 		__assign_str(device);
 #endif
@@ -322,7 +322,7 @@ TRACE_EVENT(mraw_irq,
 	),
 	TP_fast_assign(
 #if (KERNEL_VERSION(6, 10, 0) > LINUX_VERSION_CODE)
-		__assign_str(device, dev_name(dev));
+		__assign_str(device);
 #else
 		__assign_str(device);
 #endif

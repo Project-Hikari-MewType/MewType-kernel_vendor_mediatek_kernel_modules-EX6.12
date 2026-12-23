@@ -11,6 +11,7 @@
 #include "mtk_cam-seninf-tsrec-def.h"
 #include "mtk_cam-seninf-tsrec.h"
 #include "mtk_cam-seninf-tsrec-utils-impl.h"
+#include <linux/of.h>
 
 
 #define TSREC_MSG_LOG_STR_LEN (128)

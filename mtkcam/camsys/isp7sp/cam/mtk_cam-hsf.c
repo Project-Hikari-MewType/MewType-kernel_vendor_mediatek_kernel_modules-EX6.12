@@ -28,6 +28,7 @@
 #include <linux/soc/mediatek/mtk_sip_svc.h>
 #include <linux/arm-smccc.h>
 #include "iommu_debug.h"
+#include <linux/of.h>
 
 struct dma_buf *mtk_cam_dmabuf_alloc(struct mtk_cam_ctx *ctx, unsigned int size)
 {
