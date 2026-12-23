@@ -63,6 +63,7 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 #include "pvr_dvfs_device.h"
 
 #include "kernel_compatibility.h"
+#include <linux/of.h>
 
 static PVRSRV_DEVICE_NODE *gpsDeviceNode;
 

@@ -68,6 +68,7 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 #include <linux/devfreq_cooling.h>
 #include <linux/thermal.h>
 #include "rgxdevice.h"
+#include <linux/of.h>
 
 #if !defined(SUPPORT_LINUX_DVFS) && !defined(SUPPORT_PDVFS)
 typedef struct

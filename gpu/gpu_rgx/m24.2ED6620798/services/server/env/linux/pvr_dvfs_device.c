@@ -85,6 +85,7 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 #endif /* SUPPORT_PVR_DVFS_GOVERNOR */
 
 #include "kernel_compatibility.h"
+#include <linux/of.h>
 
 
 /* Default constants for PVR-Balanced (PVR) governor */

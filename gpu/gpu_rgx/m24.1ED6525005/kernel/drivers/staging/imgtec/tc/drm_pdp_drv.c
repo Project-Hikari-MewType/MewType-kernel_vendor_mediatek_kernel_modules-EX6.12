@@ -91,6 +91,7 @@
 
 /* This header must always be included last */
 #include "kernel_compatibility.h"
+#include <linux/platform_device.h>
 
 static bool display_enable = true;
 static unsigned int output_device = 1;
@@ -701,10 +702,10 @@ static int pdp_probe(struct platform_device *pdev)
 	return component_master_add_with_match(dev, &pdp_component_ops, match);
 }
 
-static int pdp_remove(struct platform_device *pdev)
+static void pdp_remove(struct platform_device *pdev)
 {
 	component_master_del(&pdev->dev, &pdp_component_ops);
-	return 0;
+	return;
 }
 
 #else // !SUPPORT_PLATO_DISPLAY
@@ -765,7 +766,7 @@ err_drm_dev_put:
 	return	ret;
 }
 
-static int pdp_remove(struct platform_device *pdev)
+static void pdp_remove(struct platform_device *pdev)
 {
 	struct drm_device *ddev = platform_get_drvdata(pdev);
 
@@ -783,7 +784,7 @@ static int pdp_remove(struct platform_device *pdev)
 
 	drm_dev_put(ddev);
 
-	return 0;
+	return;
 }
 
 #endif  // SUPPORT_PLATO_DISPLAY
