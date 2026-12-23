@@ -8,6 +8,7 @@
 #include <linux/io.h>
 #include "consys_reg_mng.h"
 #include "consys_reg_util.h"
+#include <linux/platform_device.h>
 
 const struct consys_reg_mng_ops* g_consys_reg_ops = NULL;
 

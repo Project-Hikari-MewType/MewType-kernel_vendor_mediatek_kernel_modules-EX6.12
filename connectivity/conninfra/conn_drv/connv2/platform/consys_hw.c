@@ -18,6 +18,8 @@
 #include "include/plat_def.h"
 #include "include/plat_library.h"
 #include "include/pmic_mng.h"
+#include <linux/of.h>
+#include <linux/platform_device.h>
 
 /*******************************************************************************
  *                         C O M P I L E R   F L A G S

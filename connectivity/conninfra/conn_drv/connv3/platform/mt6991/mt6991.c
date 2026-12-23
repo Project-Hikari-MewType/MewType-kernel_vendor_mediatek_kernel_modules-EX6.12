@@ -18,6 +18,7 @@
 
 #if defined(CFG_CONNINFRA_EAP_COCLOCK) && CFG_CONNINFRA_EAP_COCLOCK
 #include "mtk_fsm.h"
+#include <linux/platform_device.h>
 #endif
 
 /*******************************************************************************

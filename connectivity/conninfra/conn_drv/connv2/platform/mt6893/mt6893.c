@@ -33,6 +33,7 @@
 
 #if COMMON_KERNEL_CLK_SUPPORT
 #include <linux/pm_runtime.h>
+#include <linux/device.h>
 #include <linux/pm_wakeup.h>
 #else
 #endif

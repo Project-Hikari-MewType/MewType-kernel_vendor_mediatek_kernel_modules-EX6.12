@@ -27,6 +27,7 @@
 #include "mt6877_connsyslog.h"
 #include "clock_mng.h"
 #include "coredump_mng.h"
+#include <linux/platform_device.h>
 
 /*******************************************************************************
 *                         C O M P I L E R   F L A G S

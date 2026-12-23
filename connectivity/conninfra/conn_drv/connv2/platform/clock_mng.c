@@ -7,6 +7,7 @@
 #include <linux/regmap.h>
 #include "conninfra.h"
 #include "clock_mng.h"
+#include <linux/platform_device.h>
 
 /*******************************************************************************
 *                         C O M P I L E R   F L A G S

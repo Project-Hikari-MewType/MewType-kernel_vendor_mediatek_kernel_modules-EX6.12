@@ -23,6 +23,7 @@
 #include "include/mt6899_consys_reg_offset.h"
 #include "include/mt6899_pmic.h"
 #include "include/mt6899_pos.h"
+#include <linux/of.h>
 
 /*******************************************************************************
 *                         C O M P I L E R   F L A G S

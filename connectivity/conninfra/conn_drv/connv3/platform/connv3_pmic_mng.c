@@ -9,6 +9,7 @@
 
 #include "connv3_hw.h"
 #include "connv3_pmic_mng.h"
+#include <linux/platform_device.h>
 
 /*******************************************************************************
 *                         C O M P I L E R   F L A G S

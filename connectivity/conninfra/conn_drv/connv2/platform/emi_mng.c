@@ -16,6 +16,7 @@
 #include <soc/mediatek/emi.h>
 #else
 #include <memory/mediatek/emi.h>
+#include <linux/platform_device.h>
 #endif
 #endif
 

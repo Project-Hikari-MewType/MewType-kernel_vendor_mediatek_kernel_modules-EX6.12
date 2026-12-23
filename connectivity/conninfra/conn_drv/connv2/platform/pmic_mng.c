@@ -12,6 +12,7 @@
 #include <linux/mfd/mt6397/core.h>
 #include <linux/of.h>
 #include <linux/of_platform.h>
+#include <linux/platform_device.h>
 #endif
 
 /*******************************************************************************

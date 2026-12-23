@@ -15,6 +15,7 @@
 #include "connv3_pmic_mng.h"
 #include "connv3_pinctrl_mng.h"
 #include "coredump/connv3_dump_mng.h"
+#include <linux/platform_device.h>
 
 /*******************************************************************************
 *                         C O M P I L E R   F L A G S

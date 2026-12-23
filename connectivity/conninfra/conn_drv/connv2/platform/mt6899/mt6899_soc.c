@@ -17,6 +17,8 @@
 #include "include/mt6899_pos_gen.h"
 #include "include/mt6899_soc.h"
 #include "include/mt6899_consys_reg.h"
+#include <linux/of.h>
+#include <linux/platform_device.h>
 
 int consys_get_co_clock_type_mt6899(void)
 {

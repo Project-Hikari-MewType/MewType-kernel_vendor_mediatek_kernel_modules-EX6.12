@@ -14,6 +14,7 @@
 #include "include/mt6991_consys_reg_offset.h"
 #include "include/mt6991_pos_gen.h"
 #include "include/mt6991_soc.h"
+#include <linux/platform_device.h>
 
 static int g_conn_infra_bus_timeout_irq = 0;
 static bool g_conn_infra_bus_timeout_irq_register = false;
