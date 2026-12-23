@@ -29,6 +29,7 @@
 #include "gps_mcudl_xlink_buf.h"
 #include "gps_mcusys_nv_data_api.h"
 #include "gps_mcudl_hal_user_fw_own_ctrl.h"
+#include <linux/of.h>
 
 
 #define GPS_MCUDL_DEV_NAME "gps_mcudl_cdev"

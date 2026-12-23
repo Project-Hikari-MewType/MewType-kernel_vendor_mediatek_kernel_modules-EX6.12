@@ -68,6 +68,7 @@ int gps_emi_mpu_domain_conn = -1;
 #define EMI_MPU_PROTECTION_IS_READY  1
 #if EMI_MPU_PROTECTION_IS_READY
 #include <memory/mediatek/emi.h>
+#include <linux/of.h>
 #endif
 #endif
 

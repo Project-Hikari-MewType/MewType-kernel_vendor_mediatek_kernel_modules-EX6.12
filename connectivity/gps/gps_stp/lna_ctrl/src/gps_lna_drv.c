@@ -25,6 +25,7 @@
 #include <linux/of_platform.h>
 #include <linux/of_reserved_mem.h>
 #include <linux/platform_device.h>
+#include <linux/device.h>
 #include <linux/pm_wakeup.h>
 #include "gps_lna_drv.h"
 #include "gps.h"
@@ -196,11 +197,11 @@ static int gps_lna_probe(struct platform_device *pdev)
 	return 0;
 }
 
-static int gps_lna_remove(struct platform_device *pdev)
+static void gps_lna_remove(struct platform_device *pdev)
 {
 	GPS_INFO_FUNC("do gps_lna_remove");
 	platform_set_drvdata(pdev, NULL);
-	return 0;
+	return;
 }
 
 static int gps_lna_drv_suspend(struct device *dev)
