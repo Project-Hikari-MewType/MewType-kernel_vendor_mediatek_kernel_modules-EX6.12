@@ -73,6 +73,8 @@
 #include <linux/scatterlist.h>
 #include <linux/dma-buf.h>
 #include "iommu_debug.h"
+#include <linux/of.h>
+#include <linux/platform_device.h>
 
 /**
  * HCP (Hetero Control Processor ) is a tiny processor controlling
@@ -2373,9 +2375,7 @@ static int mtk_hcp_probe(struct platform_device *pdev)
 			devm_kzalloc(hcp_dev->dev, sizeof(*hcp_dev->dev->dma_parms), GFP_KERNEL);
 	}
 	if (hcp_dev->dev->dma_parms) {
-		ret = dma_set_max_seg_size(hcp_dev->dev, (unsigned int)DMA_BIT_MASK(34));
-		if (ret)
-			dev_info(hcp_dev->dev, "Failed to set DMA segment size\n");
+		dma_set_max_seg_size(hcp_dev->dev, (unsigned int)DMA_BIT_MASK(34));
 	}
 
 	atomic_set(&(hcp_dev->have_slb), 0);
@@ -2518,7 +2518,7 @@ static const struct of_device_id mtk_hcp_match[] = {
 };
 MODULE_DEVICE_TABLE(of, mtk_hcp_match);
 
-static int mtk_hcp_remove(struct platform_device *pdev)
+static void mtk_hcp_remove(struct platform_device *pdev)
 {
 
 	struct mtk_hcp *hcp_dev = platform_get_drvdata(pdev);
@@ -2549,7 +2549,7 @@ static int mtk_hcp_remove(struct platform_device *pdev)
 
     if (hcp_dbg_enable())
 	dev_dbg(&pdev->dev, "- X. hcp driver remove.\n");
-	return 0;
+	return;
 }
 
 bool hcp_dbg_enable(void)
