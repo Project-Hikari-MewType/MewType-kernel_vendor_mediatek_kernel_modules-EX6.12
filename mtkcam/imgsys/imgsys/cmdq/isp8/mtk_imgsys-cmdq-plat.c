@@ -45,6 +45,7 @@
 #endif
 #if CFG_SUPPORT_MBRAIN
 #include "bridge/mbraink_bridge.h"
+#include <linux/of.h>
 #endif /* CFG_SUPPORT_MBRAIN */
 
 #define IMGSYS_SEC_THD_IDX_START (IMGSYS_NOR_THD + IMGSYS_PWR_THD + IMGSYS_QOS_THD)

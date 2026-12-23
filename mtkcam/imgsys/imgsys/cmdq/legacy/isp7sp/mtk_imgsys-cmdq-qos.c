@@ -15,6 +15,7 @@
 
 #if DVFS_QOS_READY
 #include "mtk-smi-dbg.h"
+#include <linux/of.h>
 #endif
 
 enum {

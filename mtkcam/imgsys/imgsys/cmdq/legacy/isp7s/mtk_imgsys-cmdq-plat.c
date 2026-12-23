@@ -28,6 +28,7 @@
 #if IMGSYS_SECURE_ENABLE
 #include "cmdq-sec.h"
 #include "cmdq-sec-iwc-common.h"
+#include <linux/of.h>
 #endif
 
 #define WPE_BWLOG_HW_COMB (IMGSYS_ENG_WPE_TNR | IMGSYS_ENG_DIP)

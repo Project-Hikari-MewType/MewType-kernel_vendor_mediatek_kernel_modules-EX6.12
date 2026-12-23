@@ -38,6 +38,8 @@
 
 #include "mtk_imgsys-probe.h"
 #include "iommu_debug.h"
+#include <linux/of.h>
+#include <linux/of_platform.h>
 #define CLK_READY
 
 
@@ -3591,9 +3593,7 @@ int mtk_imgsys_probe(struct platform_device *pdev)
 			devm_kzalloc(imgsys_dev->dev, sizeof(*pdev->dev.dma_parms), GFP_KERNEL);
 	}
 	if (pdev->dev.dma_parms) {
-		ret = dma_set_max_seg_size(imgsys_dev->dev, (unsigned int)DMA_BIT_MASK(34));
-		if (ret)
-			dev_info(imgsys_dev->dev, "Failed to set DMA segment size\n");
+		dma_set_max_seg_size(imgsys_dev->dev, (unsigned int)DMA_BIT_MASK(34));
 	}
 
 	if (of_property_read_u32_index(imgsys_dev->dev->of_node,
@@ -3771,7 +3771,7 @@ err_release_working_buf_pool:
 }
 EXPORT_SYMBOL(mtk_imgsys_probe);
 
-int mtk_imgsys_remove(struct platform_device *pdev)
+void mtk_imgsys_remove(struct platform_device *pdev)
 {
 	struct mtk_imgsys_dev *imgsys_dev = dev_get_drvdata(&pdev->dev);
 
@@ -3791,7 +3791,7 @@ int mtk_imgsys_remove(struct platform_device *pdev)
 		vfree(imgsys_dev->larbs);
 	vfree(imgsys_dev);
 
-	return 0;
+	return;
 }
 EXPORT_SYMBOL(mtk_imgsys_remove);
 

@@ -9,6 +9,7 @@
  // Standard C header file
 
 // kernel header file
+#include <linux/io.h>
 #include <linux/device.h>
 #include <linux/of_address.h>
 #include <linux/pm_runtime.h>
@@ -23,6 +24,7 @@
 
 // Local header file
 #include "mtk_imgsys-traw.h"
+#include <linux/of.h>
 
 /********************************************************************
  * Global Define

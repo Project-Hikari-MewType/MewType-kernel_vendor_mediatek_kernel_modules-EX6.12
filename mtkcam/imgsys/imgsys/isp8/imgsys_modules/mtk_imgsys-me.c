@@ -22,6 +22,7 @@
 #include "iommu_debug.h"
 #include "mtk_imgsys-v4l2-debug.h"
 #include "mtk-hcp.h"
+#include <linux/of.h>
 
 struct clk_bulk_data imgsys_isp7_me_clks[] = {
 	{ .id = "ME_CG_IPE" },

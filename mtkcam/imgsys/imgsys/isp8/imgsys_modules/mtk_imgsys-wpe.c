@@ -6,6 +6,7 @@
  *
  */
 
+#include <linux/io.h>
 #include <linux/device.h>
 #include <linux/of_address.h>
 #include <linux/pm_runtime.h>
@@ -27,6 +28,7 @@
 #include "mtk-hcp.h"
 #include "mtk_imgsys-v4l2-debug.h"
 #include "../../cmdq/isp8/mtk_imgsys-cmdq-qof.h"
+#include <linux/of.h>
 
 #define WPE_A_BASE        (0x34200000)
 #define WPE_A_BASE_P      (0x15200000)  /* imgsys_dev->dev_ver is 1 */

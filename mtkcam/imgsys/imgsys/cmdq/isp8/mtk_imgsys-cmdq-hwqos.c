@@ -6,6 +6,7 @@
  *
  */
 
+#include <linux/io.h>
 #include "mtk_imgsys-cmdq-hwqos.h"
 
 #include <linux/bitfield.h>
@@ -24,6 +25,7 @@
 #include "mtk_imgsys-hwqos-reg.h"
 #include "mtk_imgsys-hwqos-data.h"
 #include "mtk_imgsys-trace.h"
+#include <linux/of.h>
 
 #define IMGSYS_QOS_THD_IDX (IMGSYS_NOR_THD + IMGSYS_PWR_THD)
 #define CMDQ_REG_MASK GENMASK(31, 0)

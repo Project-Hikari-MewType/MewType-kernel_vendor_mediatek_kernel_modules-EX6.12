@@ -9,6 +9,7 @@
 #include "mtk_imgsys-cmdq.h"
 #include "mtk_imgsys-cmdq-plat.h"
 #include "mtk_imgsys-cmdq-dvfs.h"
+#include <linux/of.h>
 
 
 #if DVFS_QOS_READY

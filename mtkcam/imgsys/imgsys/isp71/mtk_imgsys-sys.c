@@ -33,6 +33,7 @@
 
 #if MTK_CM4_SUPPORT
 #include <linux/remoteproc/mtk_scp.h>
+#include <linux/platform_device.h>
 #endif
 
 static struct gce_timeout_work imgsys_timeout_winfo[VIDEO_MAX_FRAME];

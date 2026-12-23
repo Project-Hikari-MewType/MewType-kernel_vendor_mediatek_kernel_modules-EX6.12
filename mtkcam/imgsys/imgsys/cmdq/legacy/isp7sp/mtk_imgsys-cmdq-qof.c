@@ -18,6 +18,7 @@
 #include "mtk_imgsys-cmdq.h"
 #include "mtk_imgsys-cmdq-plat.h"
 #include "mtk_imgsys-cmdq-qof-data.h"
+#include <linux/of.h>
 
 #define IMG_MAIN_BASE (0x15000000)
 #define HWCCF_BASE (0x1ec3a000)

@@ -10,6 +10,7 @@
 #include <linux/platform_device.h>
 #include "mtk_imgsys-data.h"
 #include "mtk_imgsys-probe.h"
+#include <linux/of.h>
 
 int imgsys_dip_dbg_en;
 module_param(imgsys_dip_dbg_en, int, 0644);

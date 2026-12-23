@@ -6,6 +6,7 @@
  *          Nick.wen <nick.wen@mediatek.com>
  *
  */
+#include <linux/io.h>
 #include <linux/pm_runtime.h>
 #include <linux/platform_device.h>
 #include <linux/poll.h>
@@ -21,6 +22,7 @@
 #include "mtk_imgsys-cmdq-qof-data.h"
 #include "mtk-smi-dbg.h"
 #include "mtk_imgsys-trace.h"
+#include <linux/of.h>
 
 /* HW event: restore event for qof */
 #define CMDQ_EVENT_IMG_QOF_RESTORE_EVENT_0_DIP			(312)

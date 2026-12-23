@@ -6,6 +6,7 @@
  *
  */
 
+#include <linux/io.h>
 #include <linux/device.h>
 #include <linux/of_address.h>
 #include <linux/pm_runtime.h>
@@ -21,6 +22,7 @@
 #include "mtk-hcp.h"
 #include "mtk_imgsys-v4l2-debug.h"
 #include "../../cmdq/isp8/mtk_imgsys-cmdq-qof.h"
+#include <linux/of.h>
 
 #define OMC_HW_NUM        (2)
 void __iomem *gOmcRegBA[OMC_HW_NUM] = {0L}; //mapped physical addr

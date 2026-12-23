@@ -6,6 +6,7 @@
  *
  */
 
+#include <linux/io.h>
 #include <linux/device.h>
 #include <linux/of_address.h>
 #include <linux/pm_runtime.h>
@@ -17,6 +18,7 @@
 
 // GCE header
 #include <linux/soc/mediatek/mtk-cmdq-ext.h>
+#include <linux/of.h>
 
 #define DL_CHECK_ENG_NUM 11
 #define WPE_HW_SET    3
