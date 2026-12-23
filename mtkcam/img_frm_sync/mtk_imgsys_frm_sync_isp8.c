@@ -14,6 +14,7 @@
 #include "mtk_imgsys-dev.h"
 #include "mtk_imgsys_frm_sync_isp8.h"
 #include "mtk_imgsys_frm_sync_internal_isp8.h"
+#include <linux/of.h>
 
 
 static struct sw_sync_token_pool_dpe dpe_sync_token_pool;

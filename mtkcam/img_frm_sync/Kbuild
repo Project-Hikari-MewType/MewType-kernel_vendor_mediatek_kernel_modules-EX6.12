@@ -38,7 +38,7 @@ $(info img_frm_sync KERNEL_VERSION=$(KERNEL_VERSION))
 #$(info mtk_aov sort=$(sort 6.6 $(KERNEL_VERSION)))
 #$(info mtk_aov word=$(word 1,$(sort 6.6 $(KERNEL_VERSION))))
 
-ifeq (6.6,$(word 1,$(sort 6.6 $(KERNEL_VERSION))))
+ifneq ($(filter 6.6 6.12,$(KERNEL_VERSION)),)
 ccflags-y += -DNEW_KERNEL_API
 endif
 
