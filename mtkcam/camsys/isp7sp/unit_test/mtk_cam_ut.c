@@ -1279,7 +1279,7 @@ static inline int cam_reg_char_dev(struct mtk_cam_ut *ut)
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 4, 0)
 	ut->class = class_create(CAM_DEV_NAME);
 #else
-	ut->class = class_create( CAM_DEV_NAME);
+	ut->class = class_create(THIS_MODULE, CAM_DEV_NAME);
 #endif
 	if (IS_ERR(ut->class)) {
 		ret = PTR_ERR(ut->class);

@@ -325,7 +325,7 @@ static int ccd_regcdev(struct mtk_ccd *ccd)
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 4, 0)
 	ccd->ccd_class = class_create("mtk_ccd");
 #else
-	ccd->ccd_class = class_create( "mtk_ccd");
+	ccd->ccd_class = class_create(THIS_MODULE, "mtk_ccd");
 #endif
 	if (IS_ERR(ccd->ccd_class)) {
 		ret = PTR_ERR(ccd->ccd_class);
