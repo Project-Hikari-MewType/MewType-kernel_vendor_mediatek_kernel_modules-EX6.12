@@ -15,6 +15,8 @@
 #include "wmt_gpio.h"
 #if (LINUX_VERSION_CODE >> 8) == 0x40E
 #include <wmt_build_in_adapter.h>
+#include <linux/of.h>
+#include <linux/platform_device.h>
 #endif
 
 /*******************************************************************************

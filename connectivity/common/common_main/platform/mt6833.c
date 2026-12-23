@@ -87,6 +87,7 @@
 #include <linux/gpio.h>
 #if WMT_DEVAPC_DBG_SUPPORT
 #include <devapc_public.h>
+#include <linux/of.h>
 #endif
 
 /*******************************************************************************

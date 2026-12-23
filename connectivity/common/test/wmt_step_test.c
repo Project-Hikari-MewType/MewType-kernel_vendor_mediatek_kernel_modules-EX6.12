@@ -19,6 +19,7 @@
 #include "mtk_wcn_consys_hw.h"
 #include "stp_core.h"
 #include "wmt_dbg.h"
+#include <linux/of.h>
 
 struct step_test_check g_step_test_check;
 

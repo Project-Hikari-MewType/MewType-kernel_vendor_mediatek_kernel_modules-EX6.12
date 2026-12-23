@@ -88,6 +88,7 @@
 
 #ifdef CONFIG_MTK_DEVAPC_DRIVER
 #include <devapc_public.h>
+#include <linux/of.h>
 #define WMT_DEVAPC_CALLBACK
 #endif
 
