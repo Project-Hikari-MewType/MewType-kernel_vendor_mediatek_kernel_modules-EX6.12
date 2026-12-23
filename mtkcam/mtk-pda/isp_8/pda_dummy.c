@@ -16,6 +16,7 @@
 #include "mtk-interconnect.h"
 
 #include "camera_pda.h"
+#include <linux/platform_device.h>
 
 // --------- define region --------
 #define PDA_MMQOS

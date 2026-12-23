@@ -17,6 +17,9 @@
 
 #include "camera_pda.h"
 #include "mtk_cam-bwr.h"
+#include <linux/of.h>
+#include <linux/of_platform.h>
+#include <linux/platform_device.h>
 
 /* --------- define region -------- */
 #define PDA_MMQOS
