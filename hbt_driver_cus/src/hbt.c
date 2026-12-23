@@ -30,6 +30,7 @@ static long hbt_compat_ioctl(struct hbt_compat_ioctl __user *argp)
 	struct hbt_compat_ioctl args = {};
 	struct fd f = {};
 	struct mm_struct *mm = current->mm;
+	struct file *f_file;
 
 	if (mmap_read_lock_killable(mm))
 		return 1;
@@ -37,11 +38,21 @@ static long hbt_compat_ioctl(struct hbt_compat_ioctl __user *argp)
 	if (mmap_write_lock_killable(mm))
 		return 2;
 
-	if (security_file_ioctl(f.file, args.cmd, args.arg))
+#if (KERNEL_VERSION(6, 12, 0) <= LINUX_VERSION_CODE)
+	f_file = fd_file(f);
+#else
+	f_file = f.file;
+#endif
+	if (security_file_ioctl(f_file, args.cmd, args.arg))
 		return 3;
 
 	f = fdget(args.fd);
-	if (!f.file)
+#if (KERNEL_VERSION(6, 12, 0) <= LINUX_VERSION_CODE)
+	f_file = fd_file(f);
+#else
+	f_file = f.file;
+#endif
+	if (!f_file)
 		return -EBADF;
 
 	return 0;
