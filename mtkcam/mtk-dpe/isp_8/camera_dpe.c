@@ -146,12 +146,14 @@
 #include <linux/kernel.h>
 #include <linux/module.h>
 #include <linux/version.h>
+#include <linux/of.h>
 #if IS_ENABLED(CONFIG_COMPAT)
 /* 64 bit */
 #include <linux/compat.h>
 #include <linux/fs.h>
 #endif
 /*  #include "smi_common.h" */
+#include <linux/device.h>
 #include <linux/pm_wakeup.h>
 /* CCF */
 #if !IS_ENABLED(CONFIG_MTK_LEGACY) && IS_ENABLED(CONFIG_COMMON_CLK) /*CCF*/
@@ -8679,7 +8681,6 @@ static signed int DPE_probe(struct platform_device *pDev)
 #ifndef EP_NO_CLKMGR
 	struct device_node *node;
 #endif
-	int ret;
 #if IS_ENABLED(CONFIG_OF)
 	struct DPE_device *DPE_dev;
 	#ifdef CMASYS_CLK_Debug
@@ -8853,11 +8854,7 @@ if (DPE_dev->irq > 0) {
 #endif
 	// if (!pm_runtime_enabled(DPE_dev->dev))
 		// goto EXIT;
-	ret = dma_set_max_seg_size(DPE_dev->dev, (unsigned int)DMA_BIT_MASK(34));
-	if (ret) {
-		dev_dbg(DPE_dev->dev, "Failed to set DMA segment size\n");
-		goto EXIT;
-	}
+	dma_set_max_seg_size(DPE_dev->dev, (unsigned int)DMA_BIT_MASK(34));
 	/* Only register char driver in the 1st time */
 	if (nr_DPE_devs == 3) {
 		DPE_dev->clks = isp8_dpe_clks;
@@ -9159,7 +9156,7 @@ EXIT:
 /*******************************************************************************
  * Called when the device is being detached from the driver
  ******************************************************************************/
-static signed int DPE_remove(struct platform_device *pDev)
+static void DPE_remove(struct platform_device *pDev)
 {
 	/*struct resource *pRes;*/
 	signed int IrqNum;
@@ -9217,7 +9214,6 @@ static signed int DPE_remove(struct platform_device *pDev)
 	pm_qos_remove_request(&dpe_pm_qos_request);
 #endif
 	//video_unregister_device(&DPE_devs[nr_DPE_devs - 1].vid_dpe_dev);
-	return 0;
 }
 /*******************************************************************************
  *
