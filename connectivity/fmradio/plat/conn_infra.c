@@ -12,6 +12,7 @@
  */
 
 #include "plat.h"
+#include <linux/platform_device.h>
 
 #define MAX_SET_OWN_COUNT    1000
 #define FM_POLLING_LIMIT     100

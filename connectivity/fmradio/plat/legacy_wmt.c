@@ -14,6 +14,7 @@
 #include "plat.h"
 
 #include "fm_cmd.h"
+#include <linux/platform_device.h>
 
 static int (*whole_chip_reset)(signed int sta);
 
