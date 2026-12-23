@@ -556,7 +556,7 @@ static int mtk_axi_probe(IN struct platform_device *pdev)
 	return 0;
 }
 
-static int mtk_axi_remove(IN struct platform_device *pdev)
+static void mtk_axi_remove(IN struct platform_device *pdev)
 {
 	axiCsrIounmap(pdev);
 
@@ -569,7 +569,6 @@ static int mtk_axi_remove(IN struct platform_device *pdev)
 #else
 	hifAxiRemove();
 #endif
-	return 0;
 }
 
 static int mtk_axi_suspend(IN struct platform_device *pdev,

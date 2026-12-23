@@ -52,6 +52,7 @@
 #endif
 #if CFG_SUPPORT_NAN
 #include "gl_vendor_ndp.h"
+#include <linux/platform_device.h>
 #endif
 
 /*******************************************************************************
