@@ -12,6 +12,7 @@
 #include <linux/iio/consumer.h>
 #include <linux/slab.h>
 #include "connfem.h"
+#include <linux/of.h>
 
 /*******************************************************************************
  *				M A C R O S
