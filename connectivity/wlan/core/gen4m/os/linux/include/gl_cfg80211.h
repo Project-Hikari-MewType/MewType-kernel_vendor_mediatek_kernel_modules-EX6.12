@@ -733,7 +733,12 @@ int mtk_cfg_testmode_cmd(struct wiphy *wiphy, void *data,
 #endif	/* CONFIG_NL80211_TESTMODE */
 
 #if (CFG_SUPPORT_DFS_MASTER == 1)
-#if KERNEL_VERSION(3, 15, 0) <= CFG80211_VERSION_CODE
+#if KERNEL_VERSION(6, 12, 0) <= CFG80211_VERSION_CODE
+int mtk_cfg_start_radar_detection(struct wiphy *wiphy,
+				  struct net_device *dev,
+				  struct cfg80211_chan_def *chandef,
+				  unsigned int cac_time_ms, int link_id);
+#elif KERNEL_VERSION(3, 15, 0) <= CFG80211_VERSION_CODE
 int mtk_cfg_start_radar_detection(struct wiphy *wiphy,
 				  struct net_device *dev,
 				  struct cfg80211_chan_def *chandef,
@@ -812,8 +817,14 @@ int mtk_cfg80211_update_ft_ies(struct wiphy *wiphy, struct net_device *dev,
 				struct cfg80211_update_ft_ies_params *ftie);
 
 #ifdef CFG_SUPPORT_SNIFFER_RADIOTAP
+#if KERNEL_VERSION(6, 12, 0) <= CFG80211_VERSION_CODE
+int mtk_cfg80211_set_monitor_channel(struct wiphy *wiphy,
+				struct net_device *dev,
+				struct cfg80211_chan_def *chandef);
+#else
 int mtk_cfg80211_set_monitor_channel(struct wiphy *wiphy,
 				struct cfg80211_chan_def *chandef);
+#endif
 #endif
 
 #if CFG_SUPPORT_WPA3

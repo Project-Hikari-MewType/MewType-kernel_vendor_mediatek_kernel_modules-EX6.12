@@ -1625,11 +1625,10 @@ static int mtk_wifi_tx_cma_probe(struct platform_device *pdev)
 	return 0;
 }
 
-static int mtk_wifi_tx_cma_remove(struct platform_device *pdev)
+static void mtk_wifi_tx_cma_remove(struct platform_device *pdev)
 {
 	halFreeTxCmaMem(pdev);
 	platform_set_drvdata(pdev, NULL);
-	return 0;
 }
 
 #endif /* CFG_MTK_WIFI_TX_CMA_MEM */

@@ -6677,6 +6677,9 @@ void mtk_uninit_monitor_role(struct wiphy *wiphy,
 				/* ucBandIdx will be used to disable monitor */
 				prGlueInfo->ucBandIdx = i;
 				mtk_cfg80211_set_monitor_channel(wiphy,
+#if KERNEL_VERSION(6, 12, 0) <= CFG80211_VERSION_CODE
+					ndev,
+#endif
 					NULL);
 			}
 		}
@@ -6840,7 +6843,37 @@ int mtk_uninit_ap_role(struct GLUE_INFO *prGlueInfo,
 #endif /* CFG_ENABLE_WIFI_DIRECT */
 
 #if (CFG_SUPPORT_DFS_MASTER == 1)
-#if KERNEL_VERSION(3, 15, 0) <= CFG80211_VERSION_CODE
+#if KERNEL_VERSION(6, 12, 0) <= CFG80211_VERSION_CODE
+int mtk_cfg_start_radar_detection(struct wiphy *wiphy,
+				  struct net_device *dev,
+				  struct cfg80211_chan_def *chandef,
+				  unsigned int cac_time_ms, int link_id)
+{
+#if CFG_ENABLE_WIFI_DIRECT && CFG_ENABLE_WIFI_DIRECT_CFG_80211
+	struct GLUE_INFO *prGlueInfo = NULL;
+
+	WIPHY_PRIV(wiphy, prGlueInfo);
+
+	if (!wlanIsDriverReady(prGlueInfo, WLAN_DRV_READY_CHECK_WLAN_ON |
+		WLAN_DRV_READY_CHECK_HIF_SUSPEND)) {
+		DBGLOG(REQ, WARN, "driver is not ready\n");
+		return -EFAULT;
+	}
+
+	if (mtk_IsP2PNetDevice(prGlueInfo, dev) <= 0) {
+		DBGLOG(REQ, WARN, "STA doesn't support this function\n");
+		return -EFAULT;
+	}
+
+	return mtk_p2p_cfg80211_start_radar_detection(wiphy,
+						      dev,
+						      chandef,
+						      cac_time_ms);
+#else
+	return 0;
+#endif
+}
+#elif KERNEL_VERSION(3, 15, 0) <= CFG80211_VERSION_CODE
 int mtk_cfg_start_radar_detection(struct wiphy *wiphy,
 				  struct net_device *dev,
 				  struct cfg80211_chan_def *chandef,
@@ -9245,6 +9278,9 @@ int mtk_cfg80211_update_ft_ies(struct wiphy *wiphy, struct net_device *dev,
 
 #ifdef CFG_SUPPORT_SNIFFER_RADIOTAP
 int mtk_cfg80211_set_monitor_channel(struct wiphy *wiphy,
+#if KERNEL_VERSION(6, 12, 0) <= CFG80211_VERSION_CODE
+			struct net_device *dev,
+#endif
 			struct cfg80211_chan_def *chandef)
 {
 	struct GLUE_INFO *prGlueInfo;
