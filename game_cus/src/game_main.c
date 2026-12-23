@@ -38,6 +38,7 @@
 #include <linux/of_platform.h>
 #include "game_ec_private.h"
 #include "game_lc_private.h"
+#include <linux/of.h>
 
 #define HWCODE_IDX		20
 #define SEGMENT_IDX		30
