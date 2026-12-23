@@ -6,6 +6,7 @@
 #ifndef _BTMTK_SDIO_H_
 #define _BTMTK_SDIO_H_
 #include "btmtk_config.h"
+#include <linux/device.h>
 #include <linux/pm_wakeup.h>
 
 #define VERSION "v0.0.1.13_2023120801"

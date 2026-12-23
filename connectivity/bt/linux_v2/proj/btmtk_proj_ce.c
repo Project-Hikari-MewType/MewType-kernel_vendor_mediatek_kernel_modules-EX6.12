@@ -4,6 +4,7 @@
  */
 
 #include "btmtk_proj_ce.h"
+#include <linux/of.h>
 
 static struct pinctrl *pinctrl_ptr = NULL;
 static struct regulator *supply_pmic_en = NULL;

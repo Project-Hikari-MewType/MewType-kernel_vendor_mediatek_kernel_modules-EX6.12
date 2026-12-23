@@ -7,6 +7,7 @@
 #include <linux/of_address.h>
 #include <linux/of_irq.h>
 #include <linux/input.h>
+#include <linux/device.h>
 #include <linux/pm_wakeup.h>
 #include <linux/reboot.h>
 #include <linux/string.h>

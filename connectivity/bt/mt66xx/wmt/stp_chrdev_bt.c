@@ -5,12 +5,14 @@
 
 #include "bt.h"
 #include "btmtk_dbg_tp_evt_if.h"
+#include <linux/device.h>
 #include <linux/pm_wakeup.h>
 #include <linux/version.h>
 #include <linux/pm_qos.h>
 #include <linux/notifier.h>
 #include <linux/fb.h>
 #include <linux/suspend.h>
+#include <linux/of.h>
 
 MODULE_LICENSE("Dual BSD/GPL");
 

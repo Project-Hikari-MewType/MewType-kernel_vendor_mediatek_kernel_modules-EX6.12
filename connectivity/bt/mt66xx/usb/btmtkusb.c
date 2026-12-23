@@ -7,13 +7,14 @@
 #include <linux/usb.h>
 #include <linux/usb/quirks.h>
 #include <linux/firmware.h>
-#include <asm/unaligned.h>
+#include <linux/unaligned.h>
 #include <net/bluetooth/bluetooth.h>
 #include <net/bluetooth/hci_core.h>
 #include "btmtk_define.h"
 #include "btmtk_usb.h"
 #include "btmtk_main.h"
 #include "btmtk_woble.h"
+#include <linux/of.h>
 
 static struct usb_driver btusb_driver;
 static struct btmtk_cif_chip_reset reset_func;

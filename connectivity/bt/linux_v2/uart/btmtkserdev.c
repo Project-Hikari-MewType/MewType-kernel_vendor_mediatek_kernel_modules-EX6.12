@@ -6,6 +6,7 @@
 #include "btmtk_define.h"
 #include "btmtk_uart_serdev.h"
 #include "btmtk_main.h"
+#include <linux/of.h>
 
 static char event_need_compare[EVENT_COMPARE_SIZE] = {0};
 static char event_need_compare_len;

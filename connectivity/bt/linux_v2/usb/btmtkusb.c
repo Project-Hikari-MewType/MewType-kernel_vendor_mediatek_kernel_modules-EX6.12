@@ -7,12 +7,14 @@
 #include <linux/usb.h>
 #include <linux/usb/quirks.h>
 #include <linux/firmware.h>
-#include <asm/unaligned.h>
+#include <linux/unaligned.h>
 #include <net/bluetooth/bluetooth.h>
 #include <net/bluetooth/hci_core.h>
+#include <linux/device.h>
 #include <linux/pm_wakeup.h>
 
 #include "btmtk_usb.h"
+#include <linux/of.h>
 
 static struct usb_driver btusb_driver;
 #ifndef CFG_SUPPORT_CHIP_RESET_KO
@@ -524,7 +526,7 @@ static int btmtk_usb_fops_sco_init(struct btmtk_dev *bdev)
 	if (cdevErr)
 		goto error;
 
-	g_sco->pBTClass = class_create(THIS_MODULE, BT_CHR_DEV_SCO);
+	g_sco->pBTClass = class_create(BT_CHR_DEV_SCO);
 	if (IS_ERR(g_sco->pBTClass)) {
 		BTMTK_ERR("%s: class create fail, error code(%ld)", __func__, PTR_ERR(g_sco->pBTClass));
 		goto err1;
