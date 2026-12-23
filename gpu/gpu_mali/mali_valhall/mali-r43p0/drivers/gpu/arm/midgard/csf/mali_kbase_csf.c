@@ -51,6 +51,7 @@
 
 #if IS_ENABLED(CONFIG_MALI_MTK_IRQ_TRACE)
 #include <platform/mtk_platform_common/mtk_platform_irq_trace.h>
+#include <linux/of.h>
 #endif /* CONFIG_MALI_MTK_IRQ_TRACE */
 
 #define CS_REQ_EXCEPTION_MASK (CS_REQ_FAULT_MASK | CS_REQ_FATAL_MASK)

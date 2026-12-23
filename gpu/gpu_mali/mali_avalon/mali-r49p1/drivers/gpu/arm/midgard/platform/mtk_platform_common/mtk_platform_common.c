@@ -111,6 +111,7 @@ static struct proc_dir_entry *proc_root;
 
 #if IS_ENABLED(CONFIG_MALI_MTK_UNHANDLED_PAGE_FAULT_DEBUG)
 #include <platform/mtk_platform_common/mtk_platform_upf_counter.h>
+#include <linux/of.h>
 #endif /* CONFIG_MALI_MTK_UNHANDLED_PAGE_FAULT_DEBUG */
 
 static bool mfg_powered;

@@ -53,6 +53,7 @@
 #if IS_ENABLED(CONFIG_MALI_MTK_DEBUG)
 #include <mtk_gpufreq.h>
 #include "platform/mtk_platform_common.h"
+#include <linux/of.h>
 #endif
 
 #define MALI_MAX_FIRMWARE_NAME_LEN ((size_t)20)

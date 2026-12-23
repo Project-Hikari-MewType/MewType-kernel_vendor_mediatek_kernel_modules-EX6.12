@@ -55,6 +55,8 @@
 #if IS_ENABLED(CONFIG_MALI_MTK_MGMM) || \
 	IS_ENABLED(CONFIG_MALI_MTK_PAGE_TABLE_CLUSTERING)
 #include <soc/mediatek/emi.h>
+#include <linux/of.h>
+#include <linux/platform_device.h>
 #endif
 
 #define VA_REGION_SLAB_NAME_PREFIX "va-region-slab-"

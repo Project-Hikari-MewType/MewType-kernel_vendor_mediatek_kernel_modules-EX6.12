@@ -75,6 +75,7 @@
 #if IS_ENABLED(CONFIG_MALI_MTK_MBRAIN_SUPPORT)
 #include <ged_mali_event.h>
 #include <platform/mtk_platform_common/mtk_platform_mali_event.h>
+#include <linux/of.h>
 #endif /* CONFIG_MALI_MTK_MBRAIN_SUPPORT */
 
 #define MALI_MAX_DEFAULT_FIRMWARE_NAME_LEN ((size_t)20)

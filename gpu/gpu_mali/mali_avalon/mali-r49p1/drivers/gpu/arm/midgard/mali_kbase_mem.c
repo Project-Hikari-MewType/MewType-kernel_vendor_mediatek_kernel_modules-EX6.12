@@ -48,6 +48,8 @@
 #if IS_ENABLED(CONFIG_MALI_MTK_MGMM) || \
 	IS_ENABLED(CONFIG_MALI_MTK_PAGE_TABLE_CLUSTERING)
 #include <soc/mediatek/emi.h>
+#include <linux/of.h>
+#include <linux/platform_device.h>
 #endif /* CONFIG_MALI_MTK_MGMM || CONFIG_MALI_MTK_PAGE_TABLE_CLUSTERING */
 
 /* Static key used to determine if large pages are enabled or not */

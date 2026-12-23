@@ -7,6 +7,7 @@
 #include <platform/mtk_platform_common.h>
 #include <platform/mtk_platform_common/mtk_platform_irq_trace.h>
 #include <platform/mtk_platform_common/mtk_platform_logbuffer.h>
+#include <linux/of.h>
 
 struct mtk_irq_trace_recorder mtk_irq_trace_recorders[KBASE_IRQ_NUM][MAX_PHASE_NUM];
 struct mtk_irq_trace_recorder mtk_l2_trace_recorders[MAX_PHASE_NUM];

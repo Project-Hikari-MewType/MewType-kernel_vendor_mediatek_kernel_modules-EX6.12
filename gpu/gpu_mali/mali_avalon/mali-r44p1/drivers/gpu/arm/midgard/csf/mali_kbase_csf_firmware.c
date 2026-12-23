@@ -64,6 +64,7 @@
 
 #if IS_ENABLED(CONFIG_MALI_MTK_LOG_BUFFER)
 #include <platform/mtk_platform_common/mtk_platform_logbuffer.h>
+#include <linux/of.h>
 #endif /* CONFIG_MALI_MTK_LOG_BUFFER */
 
 #define MALI_MAX_DEFAULT_FIRMWARE_NAME_LEN ((size_t)20)

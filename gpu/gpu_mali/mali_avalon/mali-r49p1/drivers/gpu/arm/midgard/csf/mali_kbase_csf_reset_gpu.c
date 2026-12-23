@@ -49,6 +49,7 @@
 
 #if IS_ENABLED(CONFIG_MIEV)
 #include <mi_event.h>
+#include <linux/platform_device.h>
 #endif
 
 enum kbasep_soft_reset_status {

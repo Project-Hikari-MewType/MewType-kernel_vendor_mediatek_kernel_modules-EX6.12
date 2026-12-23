@@ -43,6 +43,8 @@
 #include <mmu/mali_kbase_mmu.h>
 #include <mali_kbase_config_defaults.h>
 #include <mali_kbase_trace_gpu_mem.h>
+#include <linux/of.h>
+#include <linux/platform_device.h>
 
 /*
  * Alignment of objects allocated by the GPU inside a just-in-time memory

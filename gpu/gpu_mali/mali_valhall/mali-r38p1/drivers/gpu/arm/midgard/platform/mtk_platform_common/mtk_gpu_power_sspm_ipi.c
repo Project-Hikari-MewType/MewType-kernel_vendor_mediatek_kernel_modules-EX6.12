@@ -24,6 +24,7 @@
 #endif
 
 #include <ged_dvfs.h>
+#include <linux/of.h>
 
 static int init_flag;
 static bool ipi_register_flag;

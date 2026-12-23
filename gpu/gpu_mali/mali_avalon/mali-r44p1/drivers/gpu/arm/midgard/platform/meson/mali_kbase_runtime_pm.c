@@ -32,6 +32,7 @@
 
 #include "mali_kbase_config_platform.h"
 #include <platform/mtk_platform_utils.h> /* MTK_INLINE */
+#include <linux/of.h>
 
 static struct reset_control **resets;
 static int nr_resets;

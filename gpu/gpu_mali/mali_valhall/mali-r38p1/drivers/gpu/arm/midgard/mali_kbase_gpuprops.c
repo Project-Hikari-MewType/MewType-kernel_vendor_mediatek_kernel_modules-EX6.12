@@ -37,6 +37,7 @@
 #if defined(CONFIG_MALI_MTK_COMMON)
 #include <mtk_gpufreq.h>
 #include <platform/mtk_platform_common.h>
+#include <linux/of.h>
 #endif /* CONFIG_MALI_MTK_COMMON */
 
 static void kbase_gpuprops_construct_coherent_groups(

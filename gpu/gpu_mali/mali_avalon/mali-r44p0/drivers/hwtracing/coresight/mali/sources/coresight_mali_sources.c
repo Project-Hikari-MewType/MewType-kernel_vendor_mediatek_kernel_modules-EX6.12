@@ -30,6 +30,8 @@
 #include <linux/mali_kbase_debug_coresight_csf.h>
 #include <coresight-priv.h>
 #include "sources/coresight_mali_sources.h"
+#include <linux/of.h>
+#include <linux/platform_device.h>
 
 static int coresight_mali_source_trace_id(struct coresight_device *csdev)
 {
@@ -149,7 +151,7 @@ devm_kfree_drvdata:
 	return ret;
 }
 
-int coresight_mali_sources_remove(struct platform_device *pdev)
+void coresight_mali_sources_remove(struct platform_device *pdev)
 {
 	struct coresight_mali_source_drvdata *drvdata = dev_get_drvdata(&pdev->dev);
 
@@ -159,8 +161,6 @@ int coresight_mali_sources_remove(struct platform_device *pdev)
 	coresight_mali_sources_deinit_drvdata(drvdata);
 
 	devm_kfree(&pdev->dev, drvdata);
-
-	return 0;
 }
 
 MODULE_AUTHOR("ARM Ltd.");

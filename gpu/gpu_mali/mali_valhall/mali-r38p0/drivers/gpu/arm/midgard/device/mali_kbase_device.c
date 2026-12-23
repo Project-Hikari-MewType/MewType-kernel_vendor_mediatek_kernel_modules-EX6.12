@@ -54,6 +54,8 @@
 
 #ifdef CONFIG_MALI_ARBITER_SUPPORT
 #include "arbiter/mali_kbase_arbiter_pm.h"
+#include <linux/of.h>
+#include <linux/platform_device.h>
 #endif /* CONFIG_MALI_ARBITER_SUPPORT */
 
 /* NOTE: Magic - 0x45435254 (TRCE in ASCII).
@@ -281,9 +283,7 @@ int kbase_device_misc_init(struct kbase_device * const kbdev)
 
 	/* There is no limit for Mali, so set to max. */
 	if (kbdev->dev->dma_parms)
-		err = dma_set_max_seg_size(kbdev->dev, UINT_MAX);
-	if (err)
-		goto dma_set_mask_failed;
+		dma_set_max_seg_size(kbdev->dev, UINT_MAX);
 
 	kbdev->nr_hw_address_spaces = kbdev->gpu_props.num_address_spaces;
 

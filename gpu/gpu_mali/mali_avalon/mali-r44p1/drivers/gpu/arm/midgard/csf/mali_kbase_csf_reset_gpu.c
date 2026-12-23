@@ -39,6 +39,7 @@
 #include <platform/mtk_platform_common.h>
 #endif /* CONFIG_MALI_MTK_DEBUG */
 #include <platform/mtk_platform_utils.h> /* MTK_INLINE */
+#include <linux/platform_device.h>
 
 enum kbasep_soft_reset_status {
 	RESET_SUCCESS = 0,

@@ -68,6 +68,7 @@
 #endif /* CONFIG_MALI_MTK_ADAPTIVE_POWER_POLICY */
 
 #include "csf/mali_kbase_csf_trace_buffer.h"
+#include <linux/of.h>
 
 #if IS_ENABLED(CONFIG_PROC_FS)
 /* name of the proc root dir */

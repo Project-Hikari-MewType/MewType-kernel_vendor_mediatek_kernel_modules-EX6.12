@@ -68,6 +68,7 @@ static struct proc_dir_entry *proc_root;
 
 #if IS_ENABLED(CONFIG_MALI_MTK_DEVFREQ_GOVERNOR)
 #include <platform/mtk_platform_common/mtk_platform_devfreq_governor.h>
+#include <linux/of.h>
 #endif /* CONFIG_MALI_MTK_DEVFREQ_GOVERNOR */
 
 static bool mfg_powered;

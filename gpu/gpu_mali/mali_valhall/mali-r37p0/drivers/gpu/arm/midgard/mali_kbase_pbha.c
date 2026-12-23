@@ -23,6 +23,7 @@
 
 #include <device/mali_kbase_device.h>
 #include <mali_kbase.h>
+#include <linux/of.h>
 #define DTB_SET_SIZE 2
 
 static bool read_setting_valid(unsigned int id, unsigned int read_setting)

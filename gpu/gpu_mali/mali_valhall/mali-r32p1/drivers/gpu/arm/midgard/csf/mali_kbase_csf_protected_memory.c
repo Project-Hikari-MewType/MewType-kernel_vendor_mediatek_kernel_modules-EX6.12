@@ -24,6 +24,8 @@
 
 #if IS_ENABLED(CONFIG_OF)
 #include <linux/of_platform.h>
+#include <linux/of.h>
+#include <linux/platform_device.h>
 #endif
 
 int kbase_csf_protected_memory_init(struct kbase_device *const kbdev)

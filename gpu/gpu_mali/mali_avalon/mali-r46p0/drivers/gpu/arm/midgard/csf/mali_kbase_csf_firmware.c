@@ -66,6 +66,7 @@
 
 #if IS_ENABLED(CONFIG_MALI_MTK_DEBUG_DUMP)
 #include "platform/mtk_platform_common.h"
+#include <linux/of.h>
 #endif /* CONFIG_MALI_MTK_DEBUG_DUMP */
 
 #define MALI_MAX_DEFAULT_FIRMWARE_NAME_LEN ((size_t)20)

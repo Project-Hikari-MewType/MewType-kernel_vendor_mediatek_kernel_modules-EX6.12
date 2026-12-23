@@ -23,6 +23,7 @@
 
 #if MALI_USE_CSF
 #include "csf/mali_kbase_csf_firmware.h"
+#include <linux/of.h>
 #endif
 
 

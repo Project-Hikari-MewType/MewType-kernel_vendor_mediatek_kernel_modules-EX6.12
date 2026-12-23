@@ -9,6 +9,7 @@
 
 #if IS_ENABLED(CONFIG_MALI_MTK_LOG_BUFFER)
 #include <platform/mtk_platform_common/mtk_platform_logbuffer.h>
+#include <linux/of.h>
 #endif /* CONFIG_MALI_MTK_LOG_BUFFER */
 
 struct mtk_irq_trace_recorder mtk_irq_trace_recorders[KBASE_IRQ_NUM][MAX_PHASE_NUM];
