@@ -165,7 +165,7 @@ int scmi_tinysys_to_sspm_command( u32 feature_id,
         return -1; // FAIL
     }
 
-    if (tinfo == NULL) {
+    if (tinfo == NULL || tinfo->sdev == NULL || tinfo->ph == NULL) {
         PR_BOOTMSG("scmi protocol handle is NULL!!\n");
         return -1; // FAIL
     }
@@ -213,7 +213,8 @@ void start_sspm_ipi_recv_thread(void)
 
 	if (get_scmi_tinysys_info_symbol) {
 		tinfo = get_scmi_tinysys_info_symbol();
-		if (tinfo == NULL) {
+		if (tinfo == NULL || tinfo->sdev == NULL ||
+		    tinfo->sdev->dev.of_node == NULL || tinfo->ph == NULL) {
 			PR_BOOTMSG("[MET] [%s,%d] scmi protocol handle is NULL!!\n", __FILE__, __LINE__);
 			return; // FAIL
 		}
@@ -732,6 +733,8 @@ static int _sspm_recv_thread(void *data)
 
 		MET_PRINTF_D("\x1b[1;34m ==> In while(1) AP done CMD(0x%x) ACK --> SSPM \033[0m\n", recv_buf_copy[0]);
 		if (scmi_tinysys_common_set_symbol) {
+			if (tinfo == NULL || tinfo->ph == NULL)
+				return 1;
 			scmi_tinysys_common_set_symbol(tinfo->ph, feature_id, (MET_MAIN_ID | MET_AP_ACK), 0, 0, 0, 0);
 		} else {
 			PR_BOOTMSG("[MET] [%s,%d] scmi_tinysys_common_set is not linked!\n", __FILE__, __LINE__);
