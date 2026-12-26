@@ -203,6 +203,18 @@ static int send_cmd_internal(struct aov_core *core_info,
 	return 0;
 }
 
+static void aov_free_tlsf_buffer(struct aov_core *core_info, void *buf)
+{
+	unsigned long flag;
+
+	if (!buf)
+		return;
+
+	spin_lock_irqsave(&core_info->buf_lock, flag);
+	tlsf_free(&(core_info->alloc), buf);
+	spin_unlock_irqrestore(&core_info->buf_lock, flag);
+}
+
 static void *buffer_acquire(struct aov_core *core_info)
 {
 	unsigned long flag, empty;
@@ -333,6 +345,13 @@ static int ipi_receive(unsigned int id, void *unused,
 		"%s: receive id(%d), len(%d)\n",
 		__func__, id, len);
 
+	if (data == NULL || len < sizeof(struct packet)) {
+		dev_info(aov_dev->dev, "%s: invalid ipi packet data(%p) len(%u)\n",
+			__func__, data, len);
+		AOV_TRACE_END();
+		return -EINVAL;
+	}
+
 	packet = (struct packet *)data;
 	if (packet->command & AOV_SCP_CMD_ACK) {
 		uint32_t cmd = packet->command & ~AOV_SCP_CMD_ACK;
@@ -351,8 +370,27 @@ static int ipi_receive(unsigned int id, void *unused,
 		atomic_set(&(core_info->do_reset_sensor), 1);
 		wake_up_interruptible(&core_info->reset_sensor_wq);
 	} else {
-		event = (struct base_event *)(core_info->buf_va +
-			(packet->buffer - core_info->buf_pa));
+		phys_addr_t offset;
+
+		if (core_info->buf_va == NULL || core_info->buf_size == 0 ||
+				(phys_addr_t)packet->buffer < core_info->buf_pa) {
+			dev_info(aov_dev->dev,
+				"%s: invalid event buffer pa(0x%x/0x%llx) va(%p) size(0x%zx)\n",
+				__func__, packet->buffer,
+				(unsigned long long)core_info->buf_pa,
+				core_info->buf_va, core_info->buf_size);
+			return -EINVAL;
+		}
+		offset = (phys_addr_t)packet->buffer - core_info->buf_pa;
+		if (offset > core_info->buf_size ||
+				core_info->buf_size - offset < sizeof(*event)) {
+			dev_info(aov_dev->dev,
+				"%s: event buffer offset(0x%llx) out of range(0x%zx)\n",
+				__func__, (unsigned long long)offset,
+				core_info->buf_size);
+			return -EINVAL;
+		}
+		event = (struct base_event *)(core_info->buf_va + offset);
 
 		aov_session = atomic_read(&(core_info->aov_session));
 
@@ -377,7 +415,8 @@ int aov_core_send_cmd(struct mtk_aov *aov_dev, uint32_t cmd,
 {
 	struct aov_core *core_info = &aov_dev->core_info;
 	unsigned long flag;
-	uint8_t *buf;
+	uint8_t *buf = NULL;
+	bool buf_tlsf = false;
 	uint32_t buffer;
 	uint32_t length;
 	int ret;
@@ -418,6 +457,7 @@ int aov_core_send_cmd(struct mtk_aov *aov_dev, uint32_t cmd,
 			AOV_TRACE_END();
 		}
 		if (buf) {
+			buf_tlsf = true;
 			if (cmd == AOV_SCP_CMD_START) {
 				struct aov_user user;
 				if (aov_dev->fd_version == 2) {
@@ -448,6 +488,7 @@ int aov_core_send_cmd(struct mtk_aov *aov_dev, uint32_t cmd,
 				if (ret) {
 					dev_info(aov_dev->dev, "%s: failed to copy aov user data: %d\n",
 						__func__, ret);
+					aov_free_tlsf_buffer(core_info, buf);
 					return -EFAULT;
 				}
 
@@ -463,11 +504,18 @@ int aov_core_send_cmd(struct mtk_aov *aov_dev, uint32_t cmd,
 						"%s: copy aaa info %p, %d+\n",
 						__func__, user.aaa_info, user.aaa_size);
 					if (aov_dev->fd_version == 2) {
-						(void)copy_from_user(&(start_v2->aaa_info),
+						ret = copy_from_user(&(start_v2->aaa_info),
 							user.aaa_info, user.aaa_size);
 					} else {
-						(void)copy_from_user(&(start->aaa_info),
+						ret = copy_from_user(&(start->aaa_info),
 							user.aaa_info, user.aaa_size);
+					}
+					if (ret) {
+						dev_info(aov_dev->dev,
+							"%s: failed to copy aaa info: %d\n",
+							__func__, ret);
+						aov_free_tlsf_buffer(core_info, buf);
+						return -EFAULT;
 					}
 					AOV_DEBUG_LOG(*(aov_dev->enable_aov_log_flag),
 						"%s: copy aaa info %p, %d-\n",
@@ -475,6 +523,7 @@ int aov_core_send_cmd(struct mtk_aov *aov_dev, uint32_t cmd,
 				} else if (user.aaa_size > AOV_MAX_AAA_SIZE) {
 					dev_info(aov_dev->dev, "%s: aaa info size(%d) overflow\n",
 						__func__, user.aaa_size);
+					aov_free_tlsf_buffer(core_info, buf);
 					return -ENOMEM;
 				}
 
@@ -485,11 +534,18 @@ int aov_core_send_cmd(struct mtk_aov *aov_dev, uint32_t cmd,
 						__func__, user.tuning_info,
 						user.tuning_size);
 					if (aov_dev->fd_version == 2) {
-						(void)copy_from_user(&(start_v2->tuning_info),
+						ret = copy_from_user(&(start_v2->tuning_info),
 							user.tuning_info, user.tuning_size);
 					} else {
-						(void)copy_from_user(&(start->tuning_info),
+						ret = copy_from_user(&(start->tuning_info),
 							user.tuning_info, user.tuning_size);
+					}
+					if (ret) {
+						dev_info(aov_dev->dev,
+							"%s: failed to copy tuning info: %d\n",
+							__func__, ret);
+						aov_free_tlsf_buffer(core_info, buf);
+						return -EFAULT;
 					}
 					AOV_DEBUG_LOG(*(aov_dev->enable_aov_log_flag),
 						"%s: copy tuning info %p, %d-\n",
@@ -498,6 +554,7 @@ int aov_core_send_cmd(struct mtk_aov *aov_dev, uint32_t cmd,
 				} else if (user.tuning_size > AOV_MAX_TUNING_SIZE) {
 					dev_info(aov_dev->dev, "%s: tuning info size(%d) overflow\n",
 						__func__, user.tuning_size);
+					aov_free_tlsf_buffer(core_info, buf);
 					return -ENOMEM;
 				}
 
@@ -599,20 +656,28 @@ int aov_core_send_cmd(struct mtk_aov *aov_dev, uint32_t cmd,
 			} else if (cmd == AOV_SCP_CMD_FRAME_MODE) {
 				struct frame_mode_notify frame_notify = {0};
 				struct frame_mode_notify *notify = (struct frame_mode_notify *)buf;
+
 				ret = copy_from_user((void *)&frame_notify,
 					(void *)data, sizeof(struct frame_mode_notify));
-				memcpy(notify, &frame_notify, sizeof(struct frame_mode_notify));
 				if (ret) {
 					dev_info(aov_dev->dev, "%s: failed to copy aov frame mode data: %d\n",
 						__func__, ret);
+					aov_free_tlsf_buffer(core_info, buf);
 					return -EFAULT;
 				}
+				memcpy(notify, &frame_notify, sizeof(struct frame_mode_notify));
 			}
 			else {
 				AOV_DEBUG_LOG(*(aov_dev->enable_aov_log_flag),
 					"%s: data buffer %p, size %d\n",
 					__func__, buf, len);
-				(void)copy_from_user(buf, (void *)data, len);
+				ret = copy_from_user(buf, (void *)data, len);
+				if (ret) {
+					dev_info(aov_dev->dev, "%s: failed to copy aov data: %d\n",
+						__func__, ret);
+					aov_free_tlsf_buffer(core_info, buf);
+					return -EFAULT;
+				}
 			}
 		} else {
 			dev_info(aov_dev->dev, "%s: failed to alloc buffer size(%d)",
@@ -752,10 +817,14 @@ int aov_core_send_cmd(struct mtk_aov *aov_dev, uint32_t cmd,
 			(void)send_cmd_internal(core_info, cmd, buffer, length, true, ack);
 		}
 	} else {
-		AOV_DEBUG_LOG(*(aov_dev->enable_aov_log_flag),
-			"%s: aov is not started(%d)\n",
+		dev_info(aov_dev->dev, "%s: aov is not started(%d)\n",
 			__func__, cmd);
 	}
+
+	if (buf_tlsf && cmd != AOV_SCP_CMD_START &&
+			cmd != AOV_SCP_CMD_NOTIFY &&
+			cmd != AOV_SCP_CMD_FRAME_MODE)
+		aov_free_tlsf_buffer(core_info, buf);
 
 	if (cmd == AOV_SCP_CMD_PWR_ON) {
 #if AOV_SLB_ALLOC_FREE
@@ -815,7 +884,10 @@ int aov_core_send_cmd(struct mtk_aov *aov_dev, uint32_t cmd,
 		AOV_TRACE_BEGIN("AOV Free Start");
 		AOV_DEBUG_LOG(*(aov_dev->enable_aov_log_flag), "aov free start+\n");
 		spin_lock_irqsave(&core_info->buf_lock, flag);
-		tlsf_free(&(core_info->alloc), core_info->aov_start);
+		if (core_info->aov_start) {
+			tlsf_free(&(core_info->alloc), core_info->aov_start);
+			core_info->aov_start = NULL;
+		}
 		spin_unlock_irqrestore(&core_info->buf_lock, flag);
 		AOV_DEBUG_LOG(*(aov_dev->enable_aov_log_flag), "aov free start-\n");
 		AOV_TRACE_END();
@@ -1211,8 +1283,10 @@ int aov_core_init(struct mtk_aov *aov_dev)
 		AOV_DEBUG_LOG(*(aov_dev->enable_aov_log_flag),
 			"%s kthread_create error ret:%ld\n", __func__,
 			PTR_ERR(core_info->smi_dump_thread));
+		core_info->smi_dump_thread = NULL;
+	} else {
+		wake_up_process(core_info->smi_dump_thread);
 	}
-	wake_up_process(core_info->smi_dump_thread);
 
 	// create reset sensor thread
 	atomic_set(&(core_info->do_reset_sensor), 0);
@@ -1223,8 +1297,10 @@ int aov_core_init(struct mtk_aov *aov_dev)
 		AOV_DEBUG_LOG(*(aov_dev->enable_aov_log_flag),
 			"%s kthread_create error ret:%ld\n", __func__,
 			PTR_ERR(core_info->reset_sensor_thread));
+		core_info->reset_sensor_thread = NULL;
+	} else {
+		wake_up_process(core_info->reset_sensor_thread);
 	}
-	wake_up_process(core_info->reset_sensor_thread);
 
 	return 0;
 }
@@ -1233,7 +1309,7 @@ int aov_core_copy(struct mtk_aov *aov_dev, struct aov_dqevent *dequeue)
 {
 	struct aov_core *core_info = &aov_dev->core_info;
 	struct base_event *event;
-	void *buffer;
+	void *buffer = NULL;
 	uint32_t debug_mode;
 	uint32_t power_mode;
 	int ret = 0;
@@ -1243,6 +1319,11 @@ int aov_core_copy(struct mtk_aov *aov_dev, struct aov_dqevent *dequeue)
 	if (aov_dev->op_mode == 0) {
 		dev_info(aov_dev->dev, "%s: bypass copy operation", __func__);
 		return 0;
+	}
+
+	if (dequeue == NULL) {
+		dev_info(aov_dev->dev, "%s: invalid user pointer\n", __func__);
+		return -EFAULT;
 	}
 
 	if (atomic_read(&(core_info->aov_ready)) == 0) {
@@ -1348,8 +1429,15 @@ int aov_core_copy(struct mtk_aov *aov_dev, struct aov_dqevent *dequeue)
 			}
 
 			// Copy apu buffer output
-			get_user(buffer, (void **)((uintptr_t)dequeue +
+			ret = get_user(buffer, (void **)((uintptr_t)dequeue +
 				offsetof(struct aov_dqevent, apu_output)));
+			if (ret) {
+				buffer_release(core_info, event);
+				dev_info(aov_dev->dev,
+					"%s: failed to get apu output pointer(%d)\n",
+					__func__, ret);
+				return -EFAULT;
+			}
 
 			AOV_DEBUG_LOG(*(aov_dev->enable_aov_log_flag),
 				"%s: copy apu output from(%p) to(%p) size(%d)\n",
@@ -1385,8 +1473,15 @@ int aov_core_copy(struct mtk_aov *aov_dev, struct aov_dqevent *dequeue)
 					offsetof(struct aov_dqevent, yuvo1_stride)));
 
 				// Copy yuvo1 buffer output
-				get_user(buffer, (void **)((uintptr_t)dequeue +
+				ret = get_user(buffer, (void **)((uintptr_t)dequeue +
 					offsetof(struct aov_dqevent, yuvo1_output)));
+				if (ret) {
+					buffer_release(core_info, event);
+					dev_info(aov_dev->dev,
+						"%s: failed to get yuvo1 output pointer(%d)\n",
+						__func__, ret);
+					return -EFAULT;
+				}
 
 				AOV_DEBUG_LOG(*(aov_dev->enable_aov_log_flag),
 					"%s: copy yuvo1 output from(%p) to(%p) size(%d)\n",
@@ -1417,8 +1512,15 @@ int aov_core_copy(struct mtk_aov *aov_dev, struct aov_dqevent *dequeue)
 					offsetof(struct aov_dqevent, yuvo2_stride)));
 
 				// Copy yuvo2 buffer output
-				get_user(buffer, (void **)((uintptr_t)dequeue +
+				ret = get_user(buffer, (void **)((uintptr_t)dequeue +
 					offsetof(struct aov_dqevent, yuvo2_output)));
+				if (ret) {
+					buffer_release(core_info, event);
+					dev_info(aov_dev->dev,
+						"%s: failed to get yuvo2 output pointer(%d)\n",
+						__func__, ret);
+					return -EFAULT;
+				}
 
 				AOV_DEBUG_LOG(*(aov_dev->enable_aov_log_flag),
 					"%s: copy yuvo1 output from(%p) to(%p) size(%d)\n",
@@ -1786,6 +1888,7 @@ int aov_core_reset(struct mtk_aov *aov_dev)
 			dev_info(aov_dev->dev, "%s: aov force free init+", __func__);
 			spin_lock_irqsave(&core_info->buf_lock, flag);
 			tlsf_free(&(core_info->alloc), core_info->aov_start);
+			core_info->aov_start = NULL;
 			spin_unlock_irqrestore(&core_info->buf_lock, flag);
 			dev_info(aov_dev->dev, "%s: aov force free init-", __func__);
 		}
