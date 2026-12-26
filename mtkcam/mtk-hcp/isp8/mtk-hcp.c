@@ -1910,6 +1910,12 @@ static void module_notify(struct mtk_hcp *hcp_dev,
 		return;
 	}
 
+	if (user_data_addr->len > sizeof(user_data_addr->share_data)) {
+		dev_info(hcp_dev->dev, "%s invalid hcp len %u", __func__,
+			user_data_addr->len);
+		return;
+	}
+
 	if (hcp_dbg_enable())
 		dev_dbg(hcp_dev->dev, " %s with message id:%d\n",
 			__func__, user_data_addr->id);
@@ -1961,22 +1967,28 @@ static long mtk_hcp_ioctl(struct file *file, unsigned int cmd,
 
 	switch (cmd) {
 	case HCP_GET_OBJECT:
-		(void)copy_from_user(&data, (void *)arg, sizeof(struct packet));
+		ret = copy_from_user(&data, (void __user *)arg, sizeof(struct packet));
+		if (ret) {
+			dev_info(hcp_dev->dev, "Get_OBJ copy_from_user packet failed: %ld", ret);
+			return -EFAULT;
+		}
 		if (data.count > IPI_MAX_BUFFER_COUNT || data.count < 0) {
-			dev_info(hcp_dev->dev, "Get_OBJ # of buf:%u in cmd:%d exceed %u",
+			dev_info(hcp_dev->dev, "Get_OBJ # of buf:%d in cmd:%d exceed %u",
 				data.count, cmd, IPI_MAX_BUFFER_COUNT);
 			return -EINVAL;
 		}
-		for (index = 0; index < IPI_MAX_BUFFER_COUNT; index++) {
-			if (index >= data.count)
-				break;
-
+		for (index = 0; index < data.count; index++) {
 			if (data.buffer[index] == NULL) {
 				dev_info(hcp_dev->dev, "Get_OBJ buf[%u] is NULL", index);
 				return -EINVAL;
 			}
-			(void)copy_from_user((void *)&buffer, (void *)data.buffer[index],
+			ret = copy_from_user((void *)&buffer, (void __user *)data.buffer[index],
 				sizeof(struct share_buf));
+			if (ret) {
+				dev_info(hcp_dev->dev, "Get_OBJ buf[%u] copy_from_user failed: %ld",
+					index, ret);
+				return -EFAULT;
+			}
 			if (buffer.info.cmd == HCP_COMPLETE) {
 				module_notify(hcp_dev, &buffer);
 				module_wake_up(hcp_dev, &buffer);
@@ -1985,7 +1997,7 @@ static long mtk_hcp_ioctl(struct file *file, unsigned int cmd,
 			} else {
 				pr_info("[HCP] Unknown commands 0x%p, %d", data.buffer[index],
 					buffer.info.cmd);
-				return ret;
+				return -EINVAL;
 			}
 		}
 
@@ -1993,11 +2005,25 @@ static long mtk_hcp_ioctl(struct file *file, unsigned int cmd,
 		while (chan_pool_available(hcp_dev, MODULE_IMG)) {
 			if (index >= IPI_MAX_BUFFER_COUNT)
 				break;
+			if (data.buffer[index] == NULL) {
+				dev_info(hcp_dev->dev, "Get_OBJ out buf[%u] is NULL", index);
+				break;
+			}
 
 			msg = chan_pool_get(hcp_dev, MODULE_IMG);
 			if (msg != NULL) {
-				ret = copy_to_user((void *)data.buffer[index++], &msg->user_obj,
+				ret = copy_to_user((void __user *)data.buffer[index],
+					&msg->user_obj,
 					(unsigned long)sizeof(struct share_buf));
+				if (ret) {
+					spin_lock_irqsave(&hcp_dev->msglock, flag);
+					list_add(&msg->entry, &hcp_dev->chans[MODULE_IMG]);
+					spin_unlock_irqrestore(&hcp_dev->msglock, flag);
+					dev_info(hcp_dev->dev,
+						"Get_OBJ copy_to_user failed: %ld", ret);
+					return -EFAULT;
+				}
+				index++;
 
 				 //dev_info(hcp_dev->dev, "copy to user, index(%d)",
 				 //	index);
@@ -2011,21 +2037,35 @@ static long mtk_hcp_ioctl(struct file *file, unsigned int cmd,
 			}
 		}
 
-		put_user(index, (int32_t *)(arg + offsetof(struct packet, count)));
+		if (put_user(index, (int32_t *)(arg + offsetof(struct packet, count)))) {
+			ret = -EFAULT;
+			break;
+		}
 		ret = chan_pool_available(hcp_dev, MODULE_IMG);
-		put_user(ret, (bool *)(arg + offsetof(struct packet, more)));
+		if (put_user(ret, (bool *)(arg + offsetof(struct packet, more)))) {
+			ret = -EFAULT;
+			break;
+		}
 		//ret = mtk_hcp_get_data(hcp_dev, arg);
 
 		ret = 0;
 		break;
 	case HCP_COMPLETE:
-		(void)copy_from_user(&buffer, (void *)arg, sizeof(struct share_buf));
+		ret = copy_from_user(&buffer, (void __user *)arg, sizeof(struct share_buf));
+		if (ret) {
+			dev_info(hcp_dev->dev, "HCP_COMPLETE copy_from_user failed: %ld", ret);
+			return -EFAULT;
+		}
 		module_notify(hcp_dev, &buffer);
 		module_wake_up(hcp_dev, &buffer);
 		ret = 0;
 		break;
 	case HCP_NOTIFY:
-		(void)copy_from_user(&buffer, (void *)arg, sizeof(struct share_buf));
+		ret = copy_from_user(&buffer, (void __user *)arg, sizeof(struct share_buf));
+		if (ret) {
+			dev_info(hcp_dev->dev, "HCP_NOTIFY copy_from_user failed: %ld", ret);
+			return -EFAULT;
+		}
 		module_notify(hcp_dev, &buffer);
 		ret = 0;
 		break;
