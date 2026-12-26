@@ -235,6 +235,10 @@ signed int dpe_enque_request_isp8(struct engine_requests *eng, unsigned int fcnt
 
 	if (eng == NULL)
 		return -1;
+	if (fcnt == 0 || fcnt > MAX_FRAMES_PER_REQUEST) {
+		LOG_ERR("[%s]invalid frame count %u", __func__, fcnt);
+		return -1;
+	}
 	spin_lock_irqsave(lock, flags);
 	r = eng->req_ctl.wcnt;
 	/* FIFO when wcnt starts from 0 */
@@ -579,6 +583,10 @@ signed int dpe_deque_request_isp8(
 //#else
 	*fcnt = eng->reqs[_rcnt].fctl.size;
 	m_real_ReqNum = eng->reqs[_rcnt].fctl.size;
+	if (*fcnt == 0 || *fcnt > MAX_FRAMES_PER_REQUEST) {
+		LOG_ERR("[%s]invalid frame count %u", __func__, *fcnt);
+		goto ERROR;
+	}
 	LOG_DBG("[%s]deque request(%d) has %d frames", __func__, _rcnt, *fcnt);
 //#endif
 	if (eng->ops->req_deque_cb == NULL || req == NULL) {

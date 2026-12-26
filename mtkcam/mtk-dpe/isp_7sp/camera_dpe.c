@@ -234,6 +234,7 @@ struct DPE_CLK_STRUCT dpe_clk;
 #define MASK_15 0xF
 #define ALIGN16(x) (((x)+MASK_15)&(~(MASK_15)))
 #define MAX_NUM_TILE 4
+#define MAX_REQ 3
 #define TILE_WITH_NUM 3
 //#define IOVA_TO_PA
 #define IRQ_LOG
@@ -1618,6 +1619,13 @@ signed int dpe_enque_cb(struct frame *frames, void *req)
 	_req = (struct DPE_Request *) req;
 	if (frames == NULL || _req == NULL)
 		return -1;
+	if (frames[0].data == NULL || _req->m_pDpeConfig == NULL ||
+			_req->m_ReqNum == 0 ||
+			_req->m_ReqNum > MAX_FRAMES_PER_REQUEST) {
+		LOG_ERR("[%s]invalid request (reqs=%u)\n", __func__,
+			_req->m_ReqNum);
+		return -1;
+	}
 #ifdef IOVA_TO_PA
 	domain = iommu_get_domain_for_dev(gdev);
 #endif
@@ -2591,20 +2599,47 @@ signed int dpe_deque_cb(struct frame *frames, void *req)
 	_req = (struct DPE_Request *) req;
 	if (frames == NULL || _req == NULL)
 		return -1;
+	if (_req->m_pDpeConfig == NULL) {
+		LOG_ERR("[%s]NULL config buffer\n", __func__);
+		return -1;
+	}
 	if (DPE_debug_log_en == 1)
 		LOG_INF("dpe_deque start2\n");
 
 	/*TODO: m_ReqNum is FrmNum; FIFO only thus f starts from 0 */
 	ucnt = 0;
 	fcnt = _req->m_ReqNum;
+	if (fcnt == 0 || fcnt > MAX_FRAMES_PER_REQUEST) {
+		LOG_ERR("[%s]invalid frame count %u\n", __func__, fcnt);
+		return -1;
+	}
 	for (f = 0; f < fcnt; f++) {
+		if (frames[f].data == NULL) {
+			LOG_ERR("[%s]NULL frame data at %u\n", __func__, f);
+			return -1;
+		}
 		pDpeConfig = (struct DPE_Config_V2 *) frames[f].data;
 		if (pDpeConfig->Dpe_DVSSettings.is_pd_mode) {
 			pd_frame_num = pDpeConfig->Dpe_DVSSettings.pd_frame_num;
+			if (pd_frame_num == 0 || pd_frame_num > fcnt - f) {
+				LOG_ERR("[%s]invalid pd_frame_num %u at %u/%u\n",
+					__func__, pd_frame_num, f, fcnt);
+				pd_frame_num = 1;
+			}
+			if (ucnt >= MAX_REQ) {
+				LOG_ERR("[%s]config count exceeds %u, truncate\n",
+					__func__, MAX_REQ);
+				break;
+			}
 			memcpy(&_req->m_pDpeConfig[ucnt], frames[f].data,
 						sizeof(struct DPE_Config_V2));
 			f += (pd_frame_num-1);
 		} else {
+			if (ucnt >= MAX_REQ) {
+				LOG_ERR("[%s]config count exceeds %u, truncate\n",
+					__func__, MAX_REQ);
+				break;
+			}
 			memcpy(&_req->m_pDpeConfig[ucnt], frames[f].data,
 						sizeof(struct DPE_Config_V2));
 		}
@@ -2624,6 +2659,11 @@ signed int dpe_deque_cb(struct frame *frames, void *req)
 			__func__, pDpeConfig->DPE_CTRL);
 #endif
 	}
+	if (ucnt == 0) {
+		LOG_ERR("[%s]no configs dequeued\n", __func__);
+		return -1;
+	}
+	_req->m_ReqNum = ucnt;
 	dvp_cnt = 0;
 	dvs_cnt = 0;
 	dvgf_cnt = 0;
@@ -5797,8 +5837,13 @@ unsigned int Compute_Para(struct DPE_Config_V2 *pDpeConfig,
 	unsigned int tile_num = MAX_NUM_TILE;
 	unsigned int egn_st_x = pDpeConfig->Dpe_DVSSettings.l_eng_start_x;
 
+	if (egn_st_x > (pDpeConfig->Dpe_DVSSettings.dram_pxl_pitch >> 1)) {
+		pDpeConfig->Dpe_DVSSettings.pd_frame_num = 1;
+		return 0;
+	}
 	w_width = (tile_num*tile_occ_width)+(2*egn_st_x);
-	while (w_width > pDpeConfig->Dpe_DVSSettings.dram_pxl_pitch) {
+	while (tile_num > 1 &&
+		w_width > pDpeConfig->Dpe_DVSSettings.dram_pxl_pitch) {
 		tile_num = tile_num - 1;
 		w_width = (tile_num*tile_occ_width)+(2*egn_st_x);
 	}
@@ -5823,6 +5868,13 @@ void Get_Tile_Info(struct DPE_Config_V2 *pDpeConfig)
 	engStart_x_R = pDpeConfig->Dpe_DVSSettings.r_eng_start_x;
 	frmHeight = pDpeConfig->Dpe_DVSSettings.frm_height;
 	engWidth = pDpeConfig->Dpe_DVSSettings.eng_width;
+	if (engStart_x_L >
+			(pDpeConfig->Dpe_DVSSettings.dram_pxl_pitch >> 1)) {
+		LOG_ERR("l_eng_start_x(%u) exceeds half pitch(%u)\n",
+			engStart_x_L, pDpeConfig->Dpe_DVSSettings.dram_pxl_pitch);
+		pDpeConfig->Dpe_DVSSettings.pd_frame_num = 1;
+		return;
+	}
 #if IS_ENABLED(CONFIG_MTK_LEGACY)
 	if (pDpeConfig->Dpe_DVSSettings.dram_pxl_pitch <
 			(tile_occ_width[TILE_WITH_NUM-1]+(2*engStart_x_L))) {
@@ -8024,23 +8076,35 @@ static int vidioc_qbuf(struct file *file, void *priv, struct v4l2_buffer *p)
 	//pid_t ProcessID;
 
 	//int tmep_cnt;
+	if ((p == NULL) || (file == NULL)) {
+		LOG_ERR("[%s]input pointer is NULL\n", __func__);
+		return -EFAULT;
+	}
 	if (DPE_debug_log_en == 1) {
 		LOG_INF("[%s]buf address/len = %lu/0x%x\n",
 		__func__, p->m.userptr,  p->length);
 	}
 	pUserInfo = (struct DPE_USER_INFO_STRUCT *) (file->private_data);
+	if (pUserInfo == NULL) {
+		LOG_ERR("[%s]pUserInfo is NULL\n", __func__);
+		return -EFAULT;
+	}
 	ret = copy_from_user(&ureq, (void __user *)p->m.userptr, sizeof(ureq));
 	 //LOG_INF("Copy 1 from userm_ret=%d\n", ret);
 	if (ret != 0)
 		goto EXIT;
 	 //LOG_INF("Copy 2 from ureq.m_ReqNum =%d\n", ureq.m_ReqNum);
 	//if (ureq.m_ReqNum > MAX_FRAMES_PER_REQUEST)
-	if (ureq.m_ReqNum > 3)
+	if (ureq.m_ReqNum == 0 || ureq.m_ReqNum > MAX_REQ) {
+		ret = -EINVAL;
 		goto EXIT;
+	}
 	 //LOG_INF("Copy from userm_ReqNum OK\n");
 	 //LOG_INF("[%s]This request has %d configs.\n", __func__, ureq.m_ReqNum);
-	if (ureq.m_pDpeConfig == NULL)
+	if (ureq.m_pDpeConfig == NULL) {
+		ret = -EFAULT;
 		goto EXIT;
+	}
 	 //LOG_INF("Copy from user m_pDpeConfig OK\n");
 	ret = copy_from_user(&cfgs[0], (void __user *)ureq.m_pDpeConfig,
 				ureq.m_ReqNum * sizeof(struct DPE_Config_V2));
@@ -8052,7 +8116,21 @@ static int vidioc_qbuf(struct file *file, void *priv, struct v4l2_buffer *p)
 		if (cfgs[f].Dpe_DVSSettings.is_pd_mode) {
 			pcfgs = &cfgs[f];
 			Get_Tile_Info(pcfgs);
-		m_real_ReqNum += (cfgs[f].Dpe_DVSSettings.pd_frame_num-1);
+			if (cfgs[f].Dpe_DVSSettings.pd_frame_num == 0 ||
+			    cfgs[f].Dpe_DVSSettings.pd_frame_num > MAX_NUM_TILE) {
+				LOG_ERR("[%s]invalid pd_frame_num %u\n", __func__,
+					cfgs[f].Dpe_DVSSettings.pd_frame_num);
+				ret = -EINVAL;
+				goto EXIT;
+			}
+			m_real_ReqNum += (cfgs[f].Dpe_DVSSettings.pd_frame_num-1);
+			if (m_real_ReqNum > MAX_FRAMES_PER_REQUEST) {
+				LOG_ERR("[%s]total frame num %u exceeds %u\n",
+					__func__, m_real_ReqNum,
+					MAX_FRAMES_PER_REQUEST);
+				ret = -EINVAL;
+				goto EXIT;
+			}
 		}
 	}
 	kreq.m_pDpeConfig = cfgs;
@@ -8136,6 +8214,7 @@ static int vidioc_dqbuf(struct file *file, void *priv, struct v4l2_buffer *p)
 {
 	/*struct video_device *vdev = video_devdata(file);*/
 	signed int Ret = 0;
+	int dq_ret = -1;
 	static struct DPE_Request ureq;
 	static struct DPE_Request kreq;
 	/* size of cfgs = 3 owing to call stact limitation*/
@@ -8151,75 +8230,97 @@ static int vidioc_dqbuf(struct file *file, void *priv, struct v4l2_buffer *p)
 	}
 	//LOG_INF("[%s]buf address/len = 0x%llu/0x%x, ureq =0x%x\n",
 	//__func__, p->m.userptr,  p->length, sizeof(ureq));
+	if (p == NULL || file == NULL) {
+		LOG_ERR("[%s]input pointer is NULL\n", __func__);
+		return -EFAULT;
+	}
 
 	Ret = copy_from_user(&ureq, (void __user *)p->m.userptr, sizeof(ureq));
-
-	Ret = copy_from_user(&cfgs[0], (void __user *)ureq.m_pDpeConfig,
-				ureq.m_ReqNum * sizeof(struct DPE_Config_V2));
-
-	if (Ret == 0) {
-
-		//!mutex_lock(&gDpeDequeMutex);
-		//mutex_lock(&gDVSMutex);
-		kreq.m_pDpeConfig = cfgs;
-		if (DPE_debug_log_en == 1) {
-			LOG_INF("[vidioc dqbuf] Dpe_engineSelect = %d\n",
-			cfgs[0].Dpe_engineSelect);
-		}
-		if (cfgs[0].Dpe_engineSelect == MODE_DVS_ONLY)
-			dpe_deque_request_isp7s(&dpe_reqs_dvs, &kreq.m_ReqNum, &kreq);
-
-
-		if ((cfgs[0].Dpe_engineSelect == MODE_DVP_ONLY) ||
-				(cfgs[0].Dpe_engineSelect == MODE_DVS_DVP_BOTH)) {
-			dpe_deque_request_isp7s(&dpe_reqs_dvp, &kreq.m_ReqNum, &kreq);
-		}
-
-		if (cfgs[0].Dpe_engineSelect == MODE_DVGF_ONLY)
-			dpe_deque_request_isp7s(&dpe_reqs_dvgf, &kreq.m_ReqNum, &kreq);
-
-
-		//spin_unlock_irqrestore(&(DPEInfo.SpinLockIrq[DPE_IRQ_TYPE_INT_DVP_ST]),
-		//		flags);
-		//!mutex_unlock(&gDpeDequeMutex);
-//		mutex_unlock(&gDVSMutex);
-		ureq.m_ReqNum = kreq.m_ReqNum;
-		if (ureq.m_pDpeConfig == NULL) {
-			LOG_ERR("NULL user pointer");
-			Ret = -EFAULT;
-			goto EXIT;
-		}
-		//For Register Dump
-		//LOG_INF("[vidioc dqbuf] b Dpe_RegDump = %d\n",
-		//cfgs[0].Dpe_RegDump);
-
-		// if (cfgs[0].Dpe_RegDump == 1)
-			// DPE_Dump_kernelReg(&cfgs[0]);//!Kernel Dump
-
-		//LOG_INF("[vidioc dqbuf] b DVS_CTRL00 = 0x%x\n",
-		//cfgs[0].DPE_Kernel_DpeConfig.DVS_CTRL00);
-		if (copy_to_user
-		    ((void *)ureq.m_pDpeConfig, kreq.m_pDpeConfig,
-		     kreq.m_ReqNum * sizeof(struct DPE_Config_V2)) != 0) {
-			LOG_ERR
-			    ("DPE_DEQUE_REQ copy_to_user frameconfig failed\n");
-			Ret = -EFAULT;
-		}
-		if (copy_to_user
-		    ((void *)p->m.userptr, &ureq, sizeof(ureq)) != 0) {
-			LOG_ERR("DPE_DEQUE_REQ copy_to_user failed\n");
-			Ret = -EFAULT;
-		}
-
-	} else {
+	if (Ret != 0) {
 		LOG_ERR("DPE_CMD_DPE_DEQUE_REQ copy_from_user failed\n");
 		Ret = -EFAULT;
+		goto EXIT;
+	}
+	if (ureq.m_ReqNum == 0 || ureq.m_ReqNum > MAX_REQ) {
+		LOG_ERR("[%s]invalid user req nums %u\n", __func__,
+			ureq.m_ReqNum);
+		Ret = -EINVAL;
+		goto EXIT;
+	}
+	if (ureq.m_pDpeConfig == NULL) {
+		LOG_ERR("[%s]user's DpeConfig is NULL\n", __func__);
+		Ret = -EFAULT;
+		goto EXIT;
+	}
+	Ret = copy_from_user(&cfgs[0], (void __user *)ureq.m_pDpeConfig,
+				ureq.m_ReqNum * sizeof(struct DPE_Config_V2));
+	if (Ret != 0) {
+		LOG_ERR("DPE_CMD_DPE_DEQUE_REQ config copy_from_user failed\n");
+		Ret = -EFAULT;
+		goto EXIT;
+	}
+
+	//!mutex_lock(&gDpeDequeMutex);
+	//mutex_lock(&gDVSMutex);
+	kreq.m_pDpeConfig = cfgs;
+	kreq.m_ReqNum = ureq.m_ReqNum;
+	if (DPE_debug_log_en == 1) {
+		LOG_INF("[vidioc dqbuf] Dpe_engineSelect = %d\n",
+		cfgs[0].Dpe_engineSelect);
+	}
+	if (cfgs[0].Dpe_engineSelect == MODE_DVS_ONLY)
+		dq_ret = dpe_deque_request_isp7s(&dpe_reqs_dvs,
+						&kreq.m_ReqNum, &kreq);
+
+	if ((cfgs[0].Dpe_engineSelect == MODE_DVP_ONLY) ||
+			(cfgs[0].Dpe_engineSelect == MODE_DVS_DVP_BOTH))
+		dq_ret = dpe_deque_request_isp7s(&dpe_reqs_dvp,
+						&kreq.m_ReqNum, &kreq);
+
+	if (cfgs[0].Dpe_engineSelect == MODE_DVGF_ONLY)
+		dq_ret = dpe_deque_request_isp7s(&dpe_reqs_dvgf,
+						&kreq.m_ReqNum, &kreq);
+
+	if (dq_ret != 0) {
+		LOG_ERR("[%s]deque request failed\n", __func__);
+		Ret = -1;
+		goto EXIT;
+	}
+	if (kreq.m_ReqNum == 0 || kreq.m_ReqNum > MAX_REQ) {
+		LOG_ERR("[%s]invalid dequeued req nums %u\n", __func__,
+			kreq.m_ReqNum);
+		Ret = -EFAULT;
+		goto EXIT;
+	}
+	ureq.m_ReqNum = kreq.m_ReqNum;
+	//For Register Dump
+	//LOG_INF("[vidioc dqbuf] b Dpe_RegDump = %d\n",
+	//cfgs[0].Dpe_RegDump);
+
+	// if (cfgs[0].Dpe_RegDump == 1)
+		// DPE_Dump_kernelReg(&cfgs[0]);//!Kernel Dump
+
+	//LOG_INF("[vidioc dqbuf] b DVS_CTRL00 = 0x%x\n",
+	//cfgs[0].DPE_Kernel_DpeConfig.DVS_CTRL00);
+	if (copy_to_user
+	    ((void *)ureq.m_pDpeConfig, kreq.m_pDpeConfig,
+	     kreq.m_ReqNum * sizeof(struct DPE_Config_V2)) != 0) {
+		LOG_ERR
+		    ("DPE_DEQUE_REQ copy_to_user frameconfig failed\n");
+		Ret = -EFAULT;
+		goto EXIT;
+	}
+	if (copy_to_user
+	    ((void *)p->m.userptr, &ureq, sizeof(ureq)) != 0) {
+		LOG_ERR("DPE_DEQUE_REQ copy_to_user failed\n");
+		Ret = -EFAULT;
+		goto EXIT;
 	}
 
 	//LOG_INF("[%s]buf address/len = %lu/0x%x\n",
 	//	__func__, p->m.userptr,  p->length);
 EXIT:
-	return 0;
+	return Ret;
 }
 static int vidioc_querycap(struct file *file, void  *priv,
 					struct v4l2_capability *cap)
