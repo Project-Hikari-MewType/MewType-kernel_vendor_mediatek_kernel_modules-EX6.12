@@ -43,6 +43,52 @@
 #define HWCODE_IDX		20
 #define SEGMENT_IDX		30
 
+/*
+ * game_ec_private_quark.o_shipped and game_lc_private_quark.o_shipped were
+ * built without -fsanitize-cfi-icall-experimental-normalize-integers.
+ * Register freshly built wrappers instead of the stale indirect targets:
+ *
+ * - game_ec_private_quark registers its local sched_before_yield through
+ *   game_register_func(). Fill both vendor-hook slots first so the shipped
+ *   registration fails with -EBUSY, and forward to the shipped local target
+ *   through a __nocfi wrapper (the local symbol cannot be referenced by name).
+ * - lc_init() publishes its local lc_cal_freq through lc_cal_freq_fp. Replace
+ *   that hook with a fresh wrapper that direct-calls the global lc_cal_freq.
+ */
+extern void game_register_func(void *funcPtr, void *data);
+extern int lc_cal_freq(int *now_freq, int *now_freq_max, int tid,
+		int cluster, int window_loading, int lc_ub, int lc_lb, int prev_freq,
+		int limit_min_freq, int limit_max_freq, int bhr_opp_local);
+extern int (*lc_cal_freq_fp)(int *now_freq, int *now_freq_max, int tid,
+		int cluster, int window_loading, int lc_ub, int lc_lb, int prev_freq,
+		int limit_min_freq, int limit_max_freq, int bhr_opp_local);
+
+#define GAME_EC_SCHED_BEFORE_YIELD_OFFSET	0x38
+
+typedef void (*game_sched_yield_hook_t)(void *data, long *skip);
+
+static game_sched_yield_hook_t game_orig_sched_before_yield;
+static bool game_sched_ec_ready;
+
+static void __nocfi game_sched_before_yield_wrapper(void *data, long *skip)
+{
+	if (READ_ONCE(game_sched_ec_ready))
+		game_orig_sched_before_yield(data, skip);
+}
+
+static void game_sched_before_yield_fill(void *data, long *skip)
+{
+}
+
+static int game_lc_cal_freq(int *now_freq, int *now_freq_max, int tid,
+		int cluster, int window_loading, int lc_ub, int lc_lb, int prev_freq,
+		int limit_min_freq, int limit_max_freq, int bhr_opp_local)
+{
+	return lc_cal_freq(now_freq, now_freq_max, tid, cluster,
+		window_loading, lc_ub, lc_lb, prev_freq,
+		limit_min_freq, limit_max_freq, bhr_opp_local);
+}
+
 static int dev_initialized;
 struct devinfo_tag {
 	unsigned int data_size;
@@ -100,9 +146,17 @@ static int __init game_init(void)
 
 	dev_initialized = 0;
 
+	game_orig_sched_before_yield =
+		(game_sched_yield_hook_t)((unsigned long)engine_cooler_init +
+			GAME_EC_SCHED_BEFORE_YIELD_OFFSET);
+	game_register_func(game_sched_before_yield_wrapper, NULL);
+	game_register_func(game_sched_before_yield_fill, NULL);
 	engine_cooler_init();
+	WRITE_ONCE(game_sched_ec_ready, true);
 	get_devinfo_hwcode_segment(&chip_code, &segment_mask);
 	lc_init(chip_code, segment_mask);
+	if (lc_cal_freq_fp)
+		WRITE_ONCE(lc_cal_freq_fp, game_lc_cal_freq);
 	return 0;
 }
 
