@@ -16,6 +16,9 @@ int consys_reg_mng_print_log(int level)
 {
 	int ret = -1;
 
+	if (g_consys_reg_ops == NULL)
+		return ret;
+
 	if (g_consys_reg_ops->consys_reg_mng_check_readable_conninfra_platform_log)
 		g_consys_reg_ops->consys_reg_mng_check_readable_conninfra_platform_log();
 	if (g_consys_reg_ops->consys_reg_mng_check_readable_conninfra_pmic_log)
@@ -38,7 +41,7 @@ int consys_reg_mng_reg_readable(void)
 
 	if (g_consys_reg_ops == NULL) {
 		pr_err("%s not implement", __func__);
-		BUG_ON(1);
+		return 0;
 	}
 
 	/* Case of implement all checks in single platform function */
@@ -49,7 +52,7 @@ int consys_reg_mng_reg_readable(void)
 	/* Check Power ON domain */
 	if (g_consys_reg_ops->consys_reg_mng_check_readable_conninfra_on_status == NULL) {
 		pr_err("%s not implement conninfra on domain check\n", __func__);
-		BUG_ON(1);
+		return 0;
 	}
 	ret = g_consys_reg_ops->consys_reg_mng_check_readable_conninfra_on_status();
 	if (ret != 0) {
@@ -59,7 +62,7 @@ int consys_reg_mng_reg_readable(void)
 	/* Check Power OFF domain */
 	if (g_consys_reg_ops->consys_reg_mng_check_readable_conninfra_off_status == NULL) {
 		pr_err("%s not implement conninfra off domain check\n", __func__);
-		BUG_ON(1);
+		return 0;
 	}
 	/* Separate bus_clock_check from conninfra_off_status_check */
 	if (g_consys_reg_ops->consys_reg_mng_check_readable_conninfra_bus_clock_status) {
@@ -77,7 +80,7 @@ int consys_reg_mng_reg_readable(void)
 	/* Check IRQ status */
 	if (g_consys_reg_ops->consys_reg_mng_check_readable_conninfra_irq == NULL) {
 		pr_err("%s not implement conninfra irq check\n", __func__);
-		BUG_ON(1);
+		return 0;
 	}
 	ret = g_consys_reg_ops->consys_reg_mng_check_readable_conninfra_irq();
 	if (ret != 0) {
@@ -100,7 +103,7 @@ int consys_reg_mng_reg_readable_for_coredump(void)
 
 	if (g_consys_reg_ops == NULL) {
 		pr_err("%s not implement", __func__);
-		BUG_ON(1);
+		return 0;
 	}
 
 	/* Case of implement all checks in single platform function */
@@ -111,7 +114,7 @@ int consys_reg_mng_reg_readable_for_coredump(void)
 	/* Check Power On domain */
 	if (g_consys_reg_ops->consys_reg_mng_check_readable_conninfra_on_status == NULL) {
 		pr_err("%s not implement conninfra on domain check\n", __func__);
-		BUG_ON(1);
+		return 0;
 	}
 	ret = g_consys_reg_ops->consys_reg_mng_check_readable_conninfra_on_status();
 	if (ret != 0) {
@@ -121,7 +124,7 @@ int consys_reg_mng_reg_readable_for_coredump(void)
 	/* Check Power OFF domain */
 	if (g_consys_reg_ops->consys_reg_mng_check_readable_conninfra_off_status == NULL) {
 		pr_err("%s not implement conninfra off domain check\n", __func__);
-		BUG_ON(1);
+		return 0;
 	}
 	/* Separate bus_clock_check from conninfra_off_statsu_check */
 	if (g_consys_reg_ops->consys_reg_mng_check_readable_conninfra_bus_clock_status) {
@@ -139,7 +142,7 @@ int consys_reg_mng_reg_readable_for_coredump(void)
 	/* Check IRQ status */
 	if (g_consys_reg_ops->consys_reg_mng_check_readable_conninfra_irq == NULL) {
 		pr_err("%s not implement conninfra irq check\n", __func__);
-		BUG_ON(1);
+		return 0;
 	}
 	ret = g_consys_reg_ops->consys_reg_mng_check_readable_conninfra_irq();
 	if (ret != 0) {
@@ -171,7 +174,7 @@ int consys_reg_mng_is_bus_hang(void)
 
 	if (g_consys_reg_ops == NULL) {
 		pr_err("%s not implement", __func__);
-		BUG_ON(1);
+		return -ENODEV;
 	}
 
 	/* Case of implement all checks in single platform function */
@@ -182,7 +185,7 @@ int consys_reg_mng_is_bus_hang(void)
 	/* Check Power On domain */
 	if (g_consys_reg_ops->consys_reg_mng_check_readable_conninfra_on_status == NULL) {
 		pr_err("%s not implement conninfra on domain check\n", __func__);
-		BUG_ON(1);
+		return -ENODEV;
 	}
 	fp_ret = g_consys_reg_ops->consys_reg_mng_check_readable_conninfra_on_status();
 	if (fp_ret != 0) {
@@ -192,7 +195,7 @@ int consys_reg_mng_is_bus_hang(void)
 	/* Check Power OFF domain */
 	if (g_consys_reg_ops->consys_reg_mng_check_readable_conninfra_off_status == NULL) {
 		pr_err("%s not implement conninfra off domain check\n", __func__);
-		BUG_ON(1);
+		return -ENODEV;
 	}
 	/* Separate bus_clock_check from conninfra_off_statsu_check */
 	if (g_consys_reg_ops->consys_reg_mng_check_readable_conninfra_bus_clock_status) {
@@ -215,7 +218,9 @@ int consys_reg_mng_is_bus_hang(void)
 	/* Check IRQ status */
 	if (g_consys_reg_ops->consys_reg_mng_check_readable_conninfra_irq == NULL) {
 		pr_err("%s not implement conninfra irq check\n", __func__);
-		BUG_ON(1);
+		if (wakeup_conninfra)
+			consys_hw_force_conninfra_sleep();
+		return -ENODEV;
 	}
 	fp_ret = g_consys_reg_ops->consys_reg_mng_check_readable_conninfra_irq();
 	ret |= fp_ret;
@@ -254,16 +259,19 @@ int consys_reg_mng_dump_cpupcr(enum conn_dump_cpupcr_type dump_type, int times, 
 int consys_reg_mng_init(struct platform_device *pdev, const struct conninfra_plat_data* plat_data)
 {
 	int ret = 0;
+	if (!plat_data)
+		return -EINVAL;
+
 	if (g_consys_reg_ops == NULL)
 		g_consys_reg_ops = (const struct consys_reg_mng_ops*)plat_data->reg_ops;
 
 	if (g_consys_reg_ops &&
 		g_consys_reg_ops->consys_reg_mng_init) {
 		ret = g_consys_reg_ops->consys_reg_mng_init(pdev);
-		if (g_consys_reg_ops->consys_reg_mng_debug_init)
+		if (ret == 0 && g_consys_reg_ops->consys_reg_mng_debug_init)
 			g_consys_reg_ops->consys_reg_mng_debug_init();
 	} else
-		ret = EFAULT;
+		ret = -EFAULT;
 
 	return ret;
 }
@@ -283,6 +291,9 @@ int consys_reg_mng_deinit(void)
 int consys_reg_mng_reg_read(unsigned long addr, unsigned int *value, unsigned int mask)
 {
 	void __iomem *vir_addr = NULL;
+
+	if (!value)
+		return -EINVAL;
 
 	vir_addr = ioremap(addr, 0x100);
 	if (!vir_addr) {
