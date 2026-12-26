@@ -36,6 +36,39 @@
 
 #include "cpuqos_ext_ko.h"
 
+#if IS_ENABLED(CONFIG_MTK_CPUQOS_EXT)
+/*
+ * cpuqos_build_utility.o_shipped was built without
+ * -fsanitize-cfi-icall-experimental-normalize-integers. Install freshly built
+ * wrappers in the exported hooks so indirect calls from cpuqos_v3_proto.c see
+ * normalized kCFI hashes. The shipped local map_css_pd cannot be referenced
+ * by name, so capture its pointer after the shipped init publishes it and
+ * call it from a __nocfi wrapper.
+ */
+extern void write_cpuqos_v3_pd(int pd);
+extern void (*mtk_cpuqos_set)(int pd);
+extern int (*mtk_cpuqos_css_map)(int id);
+
+static int (*cpuqos_ext_orig_css_map)(int id);
+
+static void cpuqos_ext_set_pd(int pd)
+{
+	write_cpuqos_v3_pd(pd);
+}
+
+static int __nocfi cpuqos_ext_map_css_pd(int id)
+{
+	return cpuqos_ext_orig_css_map(id);
+}
+
+static void cpuqos_ext_override_hooks(void)
+{
+	cpuqos_ext_orig_css_map = mtk_cpuqos_css_map;
+	WRITE_ONCE(mtk_cpuqos_set, cpuqos_ext_set_pd);
+	WRITE_ONCE(mtk_cpuqos_css_map, cpuqos_ext_map_css_pd);
+}
+#endif
+
 static void __exit mtk_cpuqos_ext_exit(void) {}
 
 static int __init mtk_cpuqos_ext_init(void)
@@ -43,6 +76,7 @@ static int __init mtk_cpuqos_ext_init(void)
 #if IS_ENABLED(CONFIG_MTK_CPUQOS_EXT)
 	pr_info("%s %d: mtk_cpuqos_ext_init", __func__, __LINE__);
 	mtk_cpuqos_v3_init();
+	cpuqos_ext_override_hooks();
 #endif
 	return 0;
 }
