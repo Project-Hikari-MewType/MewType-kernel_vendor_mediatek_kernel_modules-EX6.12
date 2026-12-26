@@ -50,6 +50,8 @@
  */
 #if IS_ENABLED(CONFIG_MTK_FPSGO_V3)
 
+extern void fpsgo_stale_mfrc_install(void);
+
 extern int (*fstb_get_target_fps_fp)(int pid, unsigned long long bufID,
 	int tgid, int dfps_ceiling, int max_dep_path_num,
 	int max_dep_task_num, int *target_fps_margin, int *ctrl_fps_tid,
@@ -364,6 +366,13 @@ static int __init fpsgo_init(void)
 {
 #if IS_ENABLED(CONFIG_MTK_FPSGO_V3)
 	int ret;
+
+	/*
+	 * mtk_fpsgo already installed its fresh target in
+	 * fpsgo_com_set_mfrc_active_fp before this module's init runs. Replace
+	 * it first so the shipped object cannot hit its stale guard later.
+	 */
+	fpsgo_stale_mfrc_install();
 
 	ret = xgf_ko_init();
 	pr_debug("%s %d: xgf_ko_init %d", __func__, __LINE__, ret);

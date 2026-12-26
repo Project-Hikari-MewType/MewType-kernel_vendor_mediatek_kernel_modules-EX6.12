@@ -45,6 +45,8 @@ ccflags-y += \
 
 obj-m += fpsgo.o
 fpsgo-y += src/fpsgo_main.o
+fpsgo-y += src/fpsgo_stale_bridge.o
+CFLAGS_REMOVE_src/fpsgo_stale_bridge.o := -fsanitize-cfi-icall-experimental-normalize-integers
 
 ifeq (m,$(CONFIG_MTK_FPSGO_V3))
   ifeq (y,$(CONFIG_CFI_CLANG))
