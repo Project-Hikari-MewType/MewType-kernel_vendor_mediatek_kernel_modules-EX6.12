@@ -49,9 +49,8 @@ int kbase_backend_gpuprops_get(struct kbase_device *kbdev, struct kbasep_gpuprop
 		dev_info(kbdev->dev, "%s, shader present , HW: 0x%llx, SW: 0x%x\n",
 			__func__, regdump->shader_present, shader_present);
 	} else {
-		dev_info(kbdev->dev, "%s,illegal shader present , HW: 0x%llx, SW: 0x%x\n",
+		dev_warn(kbdev->dev, "%s, illegal shader present , HW: 0x%llx, SW: 0x%x\n",
 			__func__, regdump->shader_present, shader_present);
-		BUG_ON(1);
 	}
 #endif /* CONFIG_MTK_GPUFREQ_V2 && CONFIG_MTK_GPU_LEGACY */
 
@@ -135,9 +134,8 @@ int kbase_backend_gpuprops_get_curr_config(struct kbase_device *kbdev,
 		((curr_config_regdump->shader_present | shader_present) == curr_config_regdump->shader_present)) {
 		curr_config_regdump->shader_present &= shader_present;
 	} else {
-		dev_info(kbdev->dev, "%s,illegal shader present , HW: 0x%llx, SW: 0x%x\n",
+		dev_warn(kbdev->dev, "%s, illegal shader present , HW: 0x%llx, SW: 0x%x\n",
 			__func__, curr_config_regdump->shader_present, shader_present);
-		BUG_ON(1);
 	}
 #endif /* CONFIG_MTK_GPUFREQ_V2 && CONFIG_MTK_GPU_LEGACY */
 
