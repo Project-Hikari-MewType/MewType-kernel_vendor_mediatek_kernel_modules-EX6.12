@@ -75,6 +75,8 @@
 #else
 #define	CMD_OID_BUF_LENGTH	4096
 #endif
+#define NDIS_OID_CONTENT_MAX \
+	(CMD_OID_BUF_LENGTH - OFFSET_OF(struct NDIS_TRANSPORT_STRUCT, ndisOidContent))
 
 #if (CFG_SUPPORT_TWT == 1)
 #define CMD_TWT_ACTION_SIXTEEN_PARAMS  16
@@ -1260,7 +1262,8 @@ __priv_set_struct(struct net_device *prNetDev,
 			status = -EFAULT;
 			break;
 		}
-		if (!kalMemCmp(&aucOidBuf[0], pcExtra, u4CmdLen)) {
+		if (u4CmdLen <= sizeof(union iwreq_data) &&
+		    !kalMemCmp(&aucOidBuf[0], pcExtra, u4CmdLen)) {
 			/* ToDo:: DBGLOG */
 			DBGLOG(REQ, INFO, "pcExtra buffer is valid\n");
 		} else {
@@ -2257,6 +2260,13 @@ priv_set_ndis(struct net_device *prNetDev,
 		return -EINVAL;
 	}
 
+	if (prNdisReq->inNdisOidlength > NDIS_OID_CONTENT_MAX) {
+		DBGLOG(REQ, WARN,
+		       "priv_set_ndis(): invalid length %u (max %u)\n",
+		       prNdisReq->inNdisOidlength, NDIS_OID_CONTENT_MAX);
+		return -EINVAL;
+	}
+
 	prGlueInfo = *((struct GLUE_INFO **) netdev_priv(prNetDev));
 	ASSERT(prGlueInfo);
 	if (!prGlueInfo) {
@@ -2394,6 +2404,13 @@ priv_get_ndis(struct net_device *prNetDev,
 		return -EINVAL;
 	}
 
+	if (prNdisReq->inNdisOidlength > NDIS_OID_CONTENT_MAX) {
+		DBGLOG(REQ, WARN,
+		       "priv_get_ndis(): invalid length %u (max %u)\n",
+		       prNdisReq->inNdisOidlength, NDIS_OID_CONTENT_MAX);
+		return -EINVAL;
+	}
+
 	prGlueInfo = *((struct GLUE_INFO **) netdev_priv(prNetDev));
 	ASSERT(prGlueInfo);
 	if (!prGlueInfo) {
@@ -2476,6 +2493,13 @@ priv_get_ndis(struct net_device *prNetDev,
 	}
 
 	*pu4OutputLen = u4BufLen;
+
+	if (u4BufLen > NDIS_OID_CONTENT_MAX) {
+		DBGLOG(REQ, WARN,
+		       "priv_get_ndis(): output length %u exceeds max %u\n",
+		       u4BufLen, NDIS_OID_CONTENT_MAX);
+		return -EFAULT;
+	}
 
 	switch (status) {
 	case WLAN_STATUS_SUCCESS:
