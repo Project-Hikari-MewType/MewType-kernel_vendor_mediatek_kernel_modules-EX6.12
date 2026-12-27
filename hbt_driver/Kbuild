@@ -48,4 +48,5 @@ obj-m += hbt.o
 hbt-y += src/hbt.o
 
 KO_CODE_PATH := $(if $(filter /%,$(src)),,$(srctree)/)$(src)
-REL_PREBUILT_O_PATH := $(shell bash $(srctree)/scripts/get_rel_path.sh $(KO_CODE_PATH) $(obj))
+DEVICE_MODULES_PATH := $(if $(DEVICE_MODULES_PATH),$(DEVICE_MODULES_PATH),$(srctree)/../kernel_device_modules-6.12)
+REL_PREBUILT_O_PATH := $(shell bash $(DEVICE_MODULES_PATH)/scripts/get_rel_path.sh $(KO_CODE_PATH) $(obj))
