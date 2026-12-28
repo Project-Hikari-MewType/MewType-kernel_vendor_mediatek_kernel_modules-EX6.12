@@ -42,3 +42,11 @@ obj-m += jank_detection_core.o
 jank_detection_core-y += src/jank_detection_core_init.o
 jank_detection_core-y += src/jank_detection_core.o
 always-y += src/.jank_detection_core.o.cmd
+
+SHIPPED_CANARY_SCRIPT := $(if $(filter /%,$(src)),,$(srctree)/)$(src)/../scripts/patch_shipped_stack_canary.py
+quiet_cmd_shipped_canary = SHIPPED $@
+cmd_shipped_canary = $(PYTHON3) $(SHIPPED_CANARY_SCRIPT) $< $@ \
+	$(objtree)/include/generated/asm-offsets.h
+
+$(obj)/src/%.o: $(src)/src/%.o_shipped $(objtree)/include/generated/asm-offsets.h
+	$(call cmd,shipped_canary)

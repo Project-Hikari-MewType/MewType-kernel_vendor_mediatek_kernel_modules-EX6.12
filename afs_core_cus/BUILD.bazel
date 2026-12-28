@@ -16,6 +16,7 @@ define_mgk_ko(
         "Makefile",
     ]) + [
         "//vendor/mediatek/kernel_modules/afs_common_utils:headers",
+        "//vendor/mediatek/kernel_modules/scripts:patch_shipped_stack_canary.py",
     ],
     outs = ["jank_detection_core.ko"],
     deps = ["//vendor/mediatek/kernel_modules/afs_common_utils:jank_detection_common_utils"],
