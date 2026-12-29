@@ -336,12 +336,15 @@ void enable_ux_jank_detection(bool enable, const char *info, int tgid, int pid) 
 }
 EXPORT_SYMBOL(enable_ux_jank_detection);
 
-static void tracepoint_callback_func(void *p, struct pt_regs *regs, long id) {
-  for (int i = 0; i < MAX_CALLBACKS; i++) {
-    if (tracepoint_callbacks[i] != NULL) {
-        tracepoint_callbacks[i](p, regs->regs, id);
-    }
-  }
+static void __nocfi tracepoint_callback_func(void *p, struct pt_regs *regs,
+					     long id)
+{
+	int i;
+
+	for (i = 0; i < MAX_CALLBACKS; i++) {
+		if (tracepoint_callbacks[i])
+			tracepoint_callbacks[i](p, regs->regs, id);
+	}
 }
 
 static void find_sys_enter_tracepoint(struct tracepoint *tp, void *priv) {
