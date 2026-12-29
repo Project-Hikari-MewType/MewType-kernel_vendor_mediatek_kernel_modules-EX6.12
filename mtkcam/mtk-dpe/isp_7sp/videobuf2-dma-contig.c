@@ -653,6 +653,7 @@ void vb2_dc_unmap_dmabuf(void *mem_priv)
 {
 	struct vb2_dc_buf *buf = mem_priv;
 	struct sg_table *sgt = buf->dma_sgt;
+	struct iosys_map map = IOSYS_MAP_INIT_VADDR(buf->vaddr);
 
 	if (WARN_ON(!buf->db_attach)) {
 		pr_info("trying to unpin a not attached buffer\n");
@@ -666,9 +667,9 @@ void vb2_dc_unmap_dmabuf(void *mem_priv)
 
 	if (buf->vaddr) {
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 4, 0)
-		dma_buf_vunmap_unlocked(buf->db_attach->dmabuf, buf->vaddr);
+		dma_buf_vunmap_unlocked(buf->db_attach->dmabuf, &map);
 #else
-		dma_buf_vunmap(buf->db_attach->dmabuf, buf->vaddr);
+		dma_buf_vunmap(buf->db_attach->dmabuf, &map);
 #endif
 		buf->vaddr = NULL;
 	}
