@@ -17,7 +17,7 @@ $(info mtk_mae NOTDIR_DEVICE_MODULES_PATH=$(NOTDIR_DEVICE_MODULES_PATH))
 KERNEL_VERSION = $(patsubst kernel_device_modules-%,%,$(NOTDIR_DEVICE_MODULES_PATH))
 $(info mtk_mae KERNEL_VERSION=$(KERNEL_VERSION))
 
-ifeq (6.6,$(word 1,$(sort 6.6 $(KERNEL_VERSION))))
+ifeq (,$(filter 4.% 5.% 6.0 6.0.% 6.1 6.1.% 6.2 6.2.% 6.3 6.3.% 6.4 6.4.% 6.5 6.5.%,$(KERNEL_VERSION)))
 ccflags-y += -DMAE_DMA_BUF_UNLOCK_API
 endif
 
